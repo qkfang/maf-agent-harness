@@ -35,8 +35,9 @@ var credential = new DefaultAzureCredential();
 var projectClient = new AIProjectClient(new Uri(endpoint), credential, new AIProjectClientOptions { RetryPolicy = new ClientRetryPolicy(3) });
 IChatClient chatClient = projectClient.GetProjectOpenAIClient().GetResponsesClient().AsIChatClient(deploymentName);
 
-// Keep file memory ({cwd}/agent-file-memory) out of the repo.
-Directory.SetCurrentDirectory(Directory.CreateTempSubdirectory("claw-preflight-").FullName);
+// Keep file memory ({cwd}/agent-file-memory) out of the repo: work in a temporary directory, removed at the end.
+DirectoryInfo scratchDir = Directory.CreateTempSubdirectory("claw-preflight-");
+Directory.SetCurrentDirectory(scratchDir.FullName);
 
 const string Instructions =
     """
@@ -75,6 +76,16 @@ Console.WriteLine($"\n━━━ Summary: {checks.Count - failed.Count}/{checks.C
 foreach (var c in failed)
 {
     Console.WriteLine($"  ❌ Part {c.Part}: {c.Name} — {c.Detail}");
+}
+
+Directory.SetCurrentDirectory(AppContext.BaseDirectory);   // Windows can't delete the current directory.
+try
+{
+    scratchDir.Delete(recursive: true);
+}
+catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+{
+    // Best effort: a child process may still hold a file open.
 }
 
 return failed.Count == 0 ? 0 : 1;
@@ -144,11 +155,18 @@ async Task Part2Async()
 
     if (foundryMemory is not null)
     {
-        // Foundry extracts memories asynchronously; give it a moment, then ask from a brand-new session.
-        await Task.Delay(TimeSpan.FromSeconds(20));
-        AgentSession newSession = await agent.CreateSessionAsync();
-        r = await AskAsync(agent, newSession, "What do you know about me and my goals? One sentence.");
-        Check("2", "Foundry memory recalls facts in a new session", r.Text.Contains("conservative", StringComparison.OrdinalIgnoreCase) || r.Text.Contains("house", StringComparison.OrdinalIgnoreCase), Truncate(r.Text, 100));
+        // Foundry processes memory updates in the background, so a new fact can take a minute or two to become
+        // searchable. Ask from a fresh session every 20 s for up to 3 minutes before failing.
+        bool recalled = false;
+        DateTime deadline = DateTime.UtcNow.AddMinutes(3);
+        while (!recalled && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(20));
+            r = await AskAsync(agent, await agent.CreateSessionAsync(), "What do you know about me and my goals? One sentence.");
+            recalled = r.Text.Contains("conservative", StringComparison.OrdinalIgnoreCase) || r.Text.Contains("house", StringComparison.OrdinalIgnoreCase);
+        }
+
+        Check("2", "Foundry memory recalls facts in a new session", recalled, Truncate(r.Text, 100));
     }
 }
 

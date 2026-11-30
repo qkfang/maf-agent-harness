@@ -1,5 +1,7 @@
 // Builds slides/MAF-Agent-Harness-Workshop.pptx.   Usage (from slides/):  npm install && npm run build
+const fs = require("fs");
 const path = require("path");
+const JSZip = require("jszip");
 const pptxgen = require("pptxgenjs");
 const { iconData } = require("./lib/theme");
 const { makeHelpers } = require("./lib/helpers");
@@ -24,8 +26,25 @@ async function main() {
     await require(`./lib/${part}`)(pres, h, icon);
   }
 
+  // pptxgenjs writes an <a:pPr> before every run of a paragraph. OOXML allows one, before the first run, and
+  // PowerPoint applies only that one, so drop the rest to keep the file valid for stricter readers.
+  const zip = await JSZip.loadAsync(await pres.write({ outputType: "nodebuffer" }));
+  for (const name of Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))) {
+    const xml = await zip.file(name).async("string");
+    zip.file(name, xml.replace(/<a:p>([\s\S]*?)<\/a:p>/g, (_, inner) => {
+      let afterRun = false;
+      const body = inner.replace(/<a:pPr\b[^>]*?\/>|<a:pPr\b[^>]*>[\s\S]*?<\/a:pPr>|<a:r>|<a:br\b/g, (m) => {
+        if (!m.startsWith("<a:pPr")) {
+          afterRun = true;
+          return m;
+        }
+        return afterRun ? "" : m;
+      });
+      return `<a:p>${body}</a:p>`;
+    }));
+  }
   const out = path.join(__dirname, "MAF-Agent-Harness-Workshop.pptx");
-  await pres.writeFile({ fileName: out });
+  fs.writeFileSync(out, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
   console.log(`Wrote ${out} (${pres.slides.length} slides)`);
 }
 

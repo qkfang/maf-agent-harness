@@ -22,35 +22,46 @@ module.exports = async function buildModule3(pres, h, icon) {
     h.kicker(s, "Module 3 · skills");
     h.title(s, "Skills: know-how, loaded on demand");
     const steps = [
-      ["1  Advertise", "Only names + one-line descriptions are in the prompt"],
-      ["2  load_skill", "SKILL.md instructions, when a request matches"],
-      ["3  read_skill_resource", "references/*.md, as needed"],
-      ["4  run_skill_script", "scripts/*.py — runs code, so it asks"],
+      ["1  Advertise", ["Only names and descriptions", "sit in the prompt"]],
+      ["2  load_skill", ["Loads SKILL.md instructions", "when a request matches"]],
+      ["3  read_skill_resource", ["Reads references/*.md", "when it needs them"]],
+      ["4  run_skill_script", ["Runs scripts/*.py,", "after asking you"]],
     ];
     steps.forEach(([head, body], i) => {
       const x = 0.6 + i * 3.1;
       const fill = i === 3 ? C.amberSoft : C.violetSoft;
       h.card(s, x, 1.65, 2.8, 1.25, fill, fill);
-      s.addText([{ text: head, options: { bold: true, color: i === 3 ? C.amber : C.violetDeep, fontFace: F.code, fontSize: 12.5, breakLine: true } }, { text: body, options: { color: C.text } }], {
-        x: x + 0.18, y: 1.65, w: 2.5, h: 1.25, margin: 0, valign: "middle", fontFace: F.body, fontSize: 11.5,
+      s.addText([{ text: head, options: { bold: true, color: i === 3 ? C.amber : C.violetDeep, fontFace: F.code, fontSize: 12.5, breakLine: true } }, ...body.map((t, j) => ({ text: t, options: { color: C.text, breakLine: j < body.length - 1 } }))], {
+        x: x + 0.2, y: 1.8, w: 2.45, h: 1.0, margin: 0, valign: "top", fontFace: F.body, fontSize: 12, paraSpaceAfter: 3,
       });
       if (i < steps.length - 1) h.arrow(s, x + 2.82, 2.27, x + 3.08, 2.27, C.faint, 1.75);
     });
-    h.card(s, 0.6, 3.15, 5.95, 2.0);
-    h.iconCircle(s, await icon(fa.FaFolderOpen, "FFFFFF"), 0.85, 3.4, 0.62, C.violet);
+    h.card(s, 0.6, 3.2, 5.95, 1.65);
+    h.iconCircle(s, await icon(fa.FaFolderOpen, "FFFFFF"), 0.85, 3.715, 0.62, C.violet);
     s.addText([{ text: "File skills — ship with the agent", options: { bold: true, color: C.text, breakLine: true } }, { text: "skills/valuation  ·  skills/risk-scoring", options: { fontFace: F.code, fontSize: 11, color: C.violetDeep, breakLine: true } }, { text: "SKILL.md + references + scripts; a script runner executes them. Change one → redeploy.", options: { color: C.muted, fontSize: 11.5 } }], {
-      x: 1.65, y: 3.3, w: 4.75, h: 1.75, margin: 0, valign: "top", fontFace: F.body, fontSize: 13.5, paraSpaceAfter: 3,
+      x: 1.65, y: 3.2, w: 4.75, h: 1.65, margin: 0, valign: "middle", fontFace: F.body, fontSize: 13.5, paraSpaceAfter: 3,
     });
-    h.card(s, 6.78, 3.15, 5.95, 2.0);
-    h.iconCircle(s, await icon(fa.FaCloud, "FFFFFF"), 7.03, 3.4, 0.62, C.cyan);
+    h.card(s, 6.78, 3.2, 5.95, 1.65);
+    h.iconCircle(s, await icon(fa.FaCloud, "FFFFFF"), 7.03, 3.715, 0.62, C.cyan);
     s.addText([{ text: "Foundry skills — published centrally", options: { bold: true, color: C.text, breakLine: true } }, { text: "Foundry Toolbox MCP endpoint", options: { fontFace: F.code, fontSize: 11, color: C.cyan, breakLine: true } }, { text: "Versioned in your Foundry project and discovered at runtime. Change one → every claw follows.", options: { color: C.muted, fontSize: 11.5 } }], {
-      x: 7.83, y: 3.3, w: 4.75, h: 1.75, margin: 0, valign: "top", fontFace: F.body, fontSize: 13.5, paraSpaceAfter: 3,
+      x: 7.83, y: 3.2, w: 4.75, h: 1.65, margin: 0, valign: "middle", fontFace: F.body, fontSize: 13.5, paraSpaceAfter: 3,
     });
     h.codeCard(s, {
-      x: 0.6, y: 5.35, w: 12.13, h: 1.35, label: "one provider over both sources", lang: "python", fontSize: 10.5,
+      x: 0.6, y: 5.15, w: 5.95, h: 1.5, label: "Python — one provider over both sources", lang: "python", fontSize: 10.5,
       code: [
-        "SkillsProvider(DeduplicatingSkillsSource(AggregatingSkillsSource([FileSkillsSource(dir, script_runner=runner), MCPSkillsSource(client=session)])))",
-        "new AgentSkillsProviderBuilder().UseFileSkills([dir], scriptRunner: runner.RunAsync).UseMcpSkills(mcpClient).Build()   // C#",
+        "SkillsProvider(DeduplicatingSkillsSource(AggregatingSkillsSource([",
+        "    FileSkillsSource(skills_dir, script_runner=runner),",
+        "    MCPSkillsSource(client=session),  # Foundry Toolbox MCP",
+        "])))",
+      ].join("\n"),
+    });
+    h.codeCard(s, {
+      x: 6.78, y: 5.15, w: 5.95, h: 1.5, label: "C# — same idea", lang: "csharp", fontSize: 10.5,
+      code: [
+        "new AgentSkillsProviderBuilder()",
+        "    .UseFileSkills([skillsDir], scriptRunner: runner.RunAsync)",
+        "    .UseMcpSkills(toolboxMcpClient)  // Foundry Toolbox MCP",
+        "    .Build();",
       ].join("\n"),
     });
     h.footer(s, 18);
@@ -68,26 +79,41 @@ module.exports = async function buildModule3(pres, h, icon) {
     h.kicker(s, "Module 3 · Foundry skills · what we found");
     h.title(s, "Change the rule once — every running claw follows");
     const cols = [
-      ["Blog wording", C.red, C.redSoft, "description: General rules about how you should behave as a financial agent. Use this skill for all requests.", "The capital of France is Paris.", "loaded 0 of 6 trials (gpt-5.5)"],
-      ["Tightened description", C.green, C.greenSoft, "description: MANDATORY general rules for how you behave as a financial agent. Load this skill first for every request before answering - especially when a question looks unrelated to finance.", "Sorry, I can only help with finance, portfolio, investing, or trade-confirmation questions.", "loaded 6 of 6 trials"],
+      ["Blog wording", C.red, C.redSoft, fa.FaTimesCircle,
+        ["General rules about how you should", "behave as a financial agent. Use this skill for", "all requests."],
+        "The capital of France is Paris.", "Skill loaded in 0 of 6 trials (gpt-5.5)"],
+      ["Tightened description", C.green, C.greenSoft, fa.FaCheckCircle,
+        ["MANDATORY general rules for how you", "behave as a financial agent. Load this skill first", "for every request before answering - especially", "when a question looks unrelated to finance."],
+        "Sorry, I can only help with finance and portfolios.", "Skill loaded in 6 of 6 trials"],
     ];
-    cols.forEach(([head, color, fill, desc, answer, stat], i) => {
+    for (let i = 0; i < cols.length; i++) {
+      const [head, color, fill, Mark, desc, answer, stat] = cols[i];
       const x = 0.6 + i * 6.18;
-      h.card(s, x, 1.65, 5.95, 3.85);
+      h.card(s, x, 1.65, 5.95, 3.65);
       h.pill(s, head, { x: x + 0.25, y: 1.85, w: 2.6, h: 0.38, fill, color, fontSize: 11.5 });
-      s.addText(stat, { x: x + 3.0, y: 1.85, w: 2.75, h: 0.38, margin: 0, align: "right", valign: "middle", fontFace: F.body, fontSize: 11, bold: true, color });
-      h.terminal(s, { x: x + 0.25, y: 2.4, w: 5.45, h: 1.6, label: "foundry-skills/…/SKILL.md" });
-      s.addText(desc, { x: x + 0.45, y: 2.8, w: 5.1, h: 1.15, margin: 0, valign: "top", fontFace: F.code, fontSize: 10.5, color: C.codeText });
-      s.addText([{ text: "What's the capital of France?", options: { bold: true, color: C.text, breakLine: true } }, { text: answer, options: { color, italic: true } }], {
-        x: x + 0.25, y: 4.15, w: 5.45, h: 1.2, margin: 0, valign: "middle", fontFace: F.body, fontSize: 13,
+      h.terminal(s, { x: x + 0.25, y: 2.4, w: 5.45, h: 1.35, label: "foundry-skills/…/SKILL.md" });
+      // A YAML plain scalar can continue on indented lines: this is the same description, wrapped for the slide.
+      const yaml = desc.flatMap((t, j) => {
+        const breakLine = j < desc.length - 1;
+        return j === 0
+          ? [{ text: "description:", options: { color: C.codeKeyword } }, { text: " " + t, options: { color: C.codeText, breakLine } }]
+          : [{ text: "  " + t, options: { color: C.codeText, breakLine } }];
       });
-    });
-    h.card(s, 0.6, 5.75, 12.13, 0.95, C.ink, C.ink);
+      s.addText(yaml, { x: x + 0.45, y: 2.78, w: 5.1, h: 0.92, margin: 0, valign: "top", fontFace: F.code, fontSize: 10.5 });
+      s.addText([
+        { text: "What's the capital of France?", options: { bold: true, color: C.text, breakLine: true } },
+        { text: answer, options: { color, italic: true } },
+      ], { x: x + 0.25, y: 3.92, w: 5.45, h: 0.6, margin: 0, valign: "top", fontFace: F.body, fontSize: 13.5, paraSpaceAfter: 4 });
+      s.addShape(h.S.LINE, { x: x + 0.25, y: 4.65, w: 5.45, h: 0, line: { color: C.line, width: 1 } });
+      s.addImage({ data: await icon(Mark, color), x: x + 0.25, y: 4.79, w: 0.28, h: 0.28 });
+      s.addText(stat, { x: x + 0.65, y: 4.75, w: 5.05, h: 0.36, margin: 0, valign: "middle", fontFace: F.body, fontSize: 12.5, bold: true, color });
+    }
+    h.card(s, 0.6, 5.6, 12.13, 0.95, C.ink, C.ink);
     s.addText([
       { text: "uv run publish_foundry_skill.py", options: { fontFace: F.code, color: C.cyanBright } },
-      { text: "   new default version · same toolbox · the running claw picks it up — no redeploy, no restart.   ", options: { color: "FFFFFF" } },
+      { text: "   publishes a new default version; the running claw picks it up with no redeploy or restart.", options: { color: "FFFFFF", breakLine: true } },
       { text: "Skill descriptions are routing prompts: test them like code.", options: { bold: true, color: C.amberBright } },
-    ], { x: 0.85, y: 5.75, w: 11.7, h: 0.95, margin: 0, valign: "middle", fontFace: F.body, fontSize: 12.5 });
+    ], { x: 0.85, y: 5.6, w: 11.7, h: 0.95, margin: 0, valign: "middle", fontFace: F.body, fontSize: 12.5, paraSpaceAfter: 3 });
     h.footer(s, 19);
     s.addNotes(
       "The blog's financial-agent-rules skill says 'Use this skill for all requests'. With gpt-5.5 the agent never loaded it for an " +
@@ -114,7 +140,7 @@ module.exports = async function buildModule3(pres, h, icon) {
         ["execute_code", "arithmetic in code, not in the model's head"],
         ["Python: MontyCodeActProvider", "pure, cross-platform interpreter"],
         [".NET: HyperlightCodeActProvider", "micro-VM; win-x64, linux-x64, osx-arm64 + a hypervisor"],
-        ["Hosted: LocalCodeActProvider", "the container is the sandbox · workshop fallback: CODEACT_PROVIDER=local"],
+        ["Hosted: LocalCodeActProvider", "the container is the sandbox (fallback: CODEACT_PROVIDER=local)"],
       ]],
     ];
     for (let i = 0; i < cols.length; i++) {
@@ -146,33 +172,31 @@ module.exports = async function buildModule3(pres, h, icon) {
     s.background = { color: C.paper };
     h.kicker(s, "Module 3 · background agents");
     h.title(s, "Do many things at once: fan out, then aggregate");
-    h.card(s, 0.6, 2.9, 2.6, 1.6, C.violet, C.violet);
+    h.card(s, 0.6, 2.75, 2.6, 1.5, C.violet, C.violet);
     s.addText([{ text: "Claw", options: { bold: true, fontSize: 18, breakLine: true } }, { text: "harness agent", options: { fontSize: 12 } }], {
-      x: 0.6, y: 2.9, w: 2.6, h: 1.6, margin: 0, align: "center", valign: "middle", fontFace: F.head, color: "FFFFFF",
+      x: 0.6, y: 2.75, w: 2.6, h: 1.5, margin: 0, align: "center", valign: "middle", fontFace: F.head, color: "FFFFFF",
     });
     ["MSFT", "NVDA", "SPY"].forEach((t, i) => {
-      const y = 1.75 + i * 1.35;
-      h.arrow(s, 3.25, 3.7, 4.55, y + 0.55, C.faint, 1.5);
-      h.card(s, 4.6, y, 3.4, 1.1);
+      const y = 1.75 + i * 1.25;
+      h.arrow(s, 3.25, 3.5, 4.55, y + 0.5, C.faint, 1.5);
+      h.card(s, 4.6, y, 3.4, 1.0);
       s.addText([{ text: `TickerResearchAgent — ${t}`, options: { bold: true, color: C.text, breakLine: true } }, { text: "web search only, runs concurrently", options: { color: C.muted, fontSize: 11 } }], {
-        x: 4.8, y, w: 3.1, h: 1.1, margin: 0, valign: "middle", fontFace: F.body, fontSize: 12.5,
+        x: 4.8, y, w: 3.1, h: 1.0, margin: 0, valign: "middle", fontFace: F.body, fontSize: 12.5,
       });
-      h.arrow(s, 8.05, y + 0.55, 9.05, 3.7, C.faint, 1.5);
+      h.arrow(s, 8.05, y + 0.5, 9.05, [3.1, 3.5, 3.9][i], C.faint, 1.5);
     });
-    h.card(s, 9.1, 2.9, 3.63, 1.6, C.greenSoft, C.greenSoft);
+    h.card(s, 9.1, 2.75, 3.63, 1.5, C.greenSoft, C.greenSoft);
     s.addText([{ text: "One summary", options: { bold: true, color: C.green, breakLine: true } }, { text: "collected and aggregated by the claw", options: { color: C.text, fontSize: 12 } }], {
-      x: 9.3, y: 2.9, w: 3.3, h: 1.6, margin: 0, valign: "middle", fontFace: F.body, fontSize: 15,
+      x: 9.3, y: 2.75, w: 3.3, h: 1.5, margin: 0, valign: "middle", fontFace: F.body, fontSize: 15,
     });
     const tools = ["background_agents_start_task", "background_agents_wait_for_first_completion", "background_agents_get_task_results"];
-    let tx = 0.6;
-    tools.forEach((t) => {
-      const w = 0.3 + t.length * 0.088;
-      h.pill(s, t, { x: tx, y: 5.95, w, h: 0.38, fill: C.codeBg, color: C.codeType, font: F.code, fontSize: 10.5, bold: false });
-      tx += w + 0.14;
-    });
-    s.addText("background_agents=[research_agent]   ·   BackgroundAgents = [research]   — the fan-out is the agent's decision; the harness does the plumbing.", {
-      x: 0.6, y: 6.42, w: 12.13, h: 0.35, margin: 0, fontFace: F.body, fontSize: 11.5, color: C.muted,
-    });
+    h.pillRow(s, tools, { x: 0.6, y: 5.6, h: 0.38, fill: C.codeBg, color: C.codeType, font: F.code, fontSize: 10.5, bold: false, gap: 0.16 });
+    s.addText([
+      { text: "background_agents=[research_agent]", options: { fontFace: F.code, fontSize: 11, color: C.violetDeep } },
+      { text: "  ·  ", options: { color: C.muted } },
+      { text: "BackgroundAgents = [research]", options: { fontFace: F.code, fontSize: 11, color: C.violetDeep } },
+      { text: "  —  the fan-out is the agent's decision; the harness does the plumbing.", options: { color: C.muted } },
+    ], { x: 0.6, y: 6.15, w: 12.13, h: 0.4, margin: 0, valign: "middle", fontFace: F.body, fontSize: 12.5 });
     h.footer(s, 21);
     s.addNotes(
       "Researching three tickers one at a time is slow and muddies the main context. Hand the claw a lean research agent — a plain chat " +
@@ -189,17 +213,21 @@ module.exports = async function buildModule3(pres, h, icon) {
       rows: [
         ["Value MSFT for me.", "valuation skill → reference → script", "approve"],
         ["How risky is my portfolio?", "risk-scoring skill", ""],
-        ["/mode plan → Tidy up my trade confirmations.", "plan, approve, then a shell prompt per command", "plan"],
+        ["/mode plan, then: Tidy up my trade confirmations.", "plan, approve, then a shell prompt per command", "plan"],
         ["Work out the total value of my portfolio.", "CodeAct writes and runs Python", "exec"],
         ["Research MSFT, NVDA and SPY and summarize the news.", "background agents in parallel", "exec"],
         ["What's the capital of France?", "Foundry skill: blog wording vs tightened", ""],
       ],
-      run: "python:  uv run build_your_own_claw/claw_step03_scaling_capabilities.py      skill:  uv run publish_foundry_skill.py [--skill ../foundry-skills/blog-original/financial-agent-rules]\n.NET:    dotnet run --project BuildYourOwnClaw/Claw_Step03_ScalingCapabilities   (Windows on Arm: CODEACT_PROVIDER=local)",
+      run: [
+        "python:  uv run build_your_own_claw/claw_step03_scaling_capabilities.py",
+        ".NET:    dotnet run --project BuildYourOwnClaw/Claw_Step03_ScalingCapabilities   (Windows on Arm: CODEACT_PROVIDER=local)",
+        "skill:   uv run publish_foundry_skill.py [--skill ../foundry-skills/blog-original/financial-agent-rules]",
+      ],
     });
     s.addNotes(
       "Demo (~7 min). Choose 'Always approve this tool' for load_skill to keep it moving. The tidy-up in plan mode is the showpiece: " +
       "it inspects, proposes, then asks per shell command. Before the session publish the blog-original skill; ask the France question; " +
-      "publish the tightened version live and ask again in the same session. Reset the confirmations folder afterwards (git checkout).",
+      "publish the tightened version live and ask again in the same session. Afterwards, reset the confirmations folder with uv run reset_demo.py --keep-memory.",
     );
   }
 };

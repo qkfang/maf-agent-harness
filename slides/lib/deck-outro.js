@@ -11,7 +11,7 @@ module.exports = async function buildOutro(pres, h, icon) {
     h.title(s, "Building blocks you can lift into any agent");
     const hd = (t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: C.ink }, fontFace: F.head } });
     const ft = (t) => ({ text: t, options: { bold: true, color: C.text } });
-    const code = (t) => ({ text: t, options: { fontFace: F.code, fontSize: 9.5, color: C.violetDeep } });
+    const code = (t) => ({ text: t, options: { fontFace: F.code, fontSize: 10.5, color: C.violetDeep } });
     const rows = [
       [hd("Feature"), hd(".NET"), hd("Python")],
       [ft("Planning + todos"), code("AgentModeProvider · TodoProvider"), code("AgentModeProvider · TodoProvider")],
@@ -48,21 +48,21 @@ module.exports = async function buildOutro(pres, h, icon) {
     h.kicker(s, "Wrap-up · what we hit building this workshop");
     h.title(s, "Field notes");
     const notes = [
-      [fa.FaIdBadge, "Know your identity", "DefaultAzureCredential picked a VS sign-in from another tenant → 403. Pin it: AZURE_TOKEN_CREDENTIALS=AzureCliCredential."],
-      [fa.FaMicrochip, "Sandboxes have platforms", "Hyperlight: win-x64, linux-x64, osx-arm64 + a hypervisor. Fall back (LocalCodeAct, approval per run) — or use Monty in Python."],
+      [fa.FaIdBadge, "Know your identity", "DefaultAzureCredential picked a sign-in from another tenant → 403. Pin it with AZURE_TOKEN_CREDENTIALS (e.g.\u00A0AzureCliCredential)."],
+      [fa.FaMicrochip, "Sandboxes have platforms", "Hyperlight needs a hypervisor and ships for x64 Windows/Linux and Arm macOS. Fall\u00A0back to LocalCodeAct (approval per run), or Monty in Python."],
       [fa.FaRoute, "Descriptions are prompts", "A skill's one-line description decides whether it loads. Tighten it centrally and test it like code."],
       [fa.FaThumbtack, "Pin versions", "The APIs move fast: toolbox MCP client, MCP 2.x streams and rule signatures all changed since the blog."],
-      [fa.FaBalanceScale, "Evaluators lack intent", "Generic relevance penalised a correct policy refusal. Pair model-graded scores with task-specific checks."],
+      [fa.FaBalanceScale, "Evaluators lack intent", "Generic relevance marked down a correct policy refusal. Pair it with checks written for your task."],
       [fa.FaMapMarkedAlt, "Region and quota first", "Hosted agents, memory and web search are regional; GPT-5.x quota varies. The Bicep takes location + capacity."],
     ];
     for (let i = 0; i < notes.length; i++) {
       const [Comp, head, body] = notes[i];
       const x = 0.6 + (i % 3) * 4.14;
-      const y = 1.65 + Math.floor(i / 3) * 2.55;
-      h.card(s, x, y, 3.85, 2.3);
+      const y = 1.65 + Math.floor(i / 3) * 2.5;
+      h.card(s, x, y, 3.85, 2.2);
       h.iconCircle(s, await icon(Comp, "FFFFFF"), x + 0.25, y + 0.25, 0.62, i % 2 === 0 ? C.violet : C.cyan);
       s.addText(head, { x: x + 1.0, y: y + 0.25, w: 2.7, h: 0.62, margin: 0, valign: "middle", fontFace: F.head, fontSize: 14.5, color: C.text });
-      s.addText(body, { x: x + 0.25, y: y + 1.0, w: 3.4, h: 1.2, margin: 0, valign: "top", fontFace: F.body, fontSize: 11.5, color: C.muted });
+      s.addText(body, { x: x + 0.25, y: y + 1.0, w: 3.4, h: 1.1, margin: 0, valign: "top", fontFace: F.body, fontSize: 12.5, color: C.muted });
     }
     h.footer(s, 31);
     s.addNotes(
@@ -78,11 +78,11 @@ module.exports = async function buildOutro(pres, h, icon) {
     h.kicker(s, "Wrap-up · keep going");
     h.title(s, "Resources");
     const links = [
-      [fa.FaGithub, "This workshop", "github.com/qkfang/maf-agent-harness", "code (Python + .NET), Bicep, lab guides, preflight checks, this deck"],
+      [fa.FaGithub, "This workshop", "github.com/qkfang/maf-agent-harness", "Python + .NET code, Bicep, lab guides, this deck"],
       [fa.FaBlog, "The blog series", "devblogs.microsoft.com/agent-framework", "Build your own claw and agent harness — Parts 1–4"],
       [fa.FaBook, "Agent Framework docs", "learn.microsoft.com/agent-framework", "agents, providers, harness, skills, observability"],
-      [fa.FaCubes, "Samples", "github.com/microsoft/agent-framework", "dotnet/samples/02-agents/Harness · python/samples/02-agents/harness"],
-      [fa.FaCloud, "Microsoft Foundry", "learn.microsoft.com/azure/foundry", "hosted agents · memory · toolboxes and skills · evaluations"],
+      [fa.FaCubes, "Samples", "github.com/microsoft/agent-framework", "Harness samples under samples/02-agents"],
+      [fa.FaCloud, "Microsoft Foundry", "learn.microsoft.com/azure/foundry", "Hosted agents, memory, toolboxes, skills, evals"],
     ];
     for (let i = 0; i < links.length; i++) {
       const [Comp, head, url, body] = links[i];
@@ -90,8 +90,8 @@ module.exports = async function buildOutro(pres, h, icon) {
       h.card(s, 0.6, y, 12.13, 0.85);
       h.iconCircle(s, await icon(Comp, "FFFFFF"), 0.85, y + 0.13, 0.6, C.violet);
       s.addText(head, { x: 1.65, y, w: 2.7, h: 0.85, margin: 0, valign: "middle", fontFace: F.head, fontSize: 14.5, color: C.text });
-      s.addText(url, { x: 4.4, y, w: 4.3, h: 0.85, margin: 0, valign: "middle", fontFace: F.code, fontSize: 11.5, color: C.violetDeep });
-      s.addText(body, { x: 8.7, y, w: 3.85, h: 0.85, margin: 0, valign: "middle", fontFace: F.body, fontSize: 11, color: C.muted });
+      s.addText(url, { x: 4.4, y, w: 3.9, h: 0.85, margin: 0, valign: "middle", fontFace: F.code, fontSize: 11.5, color: C.violetDeep });
+      s.addText(body, { x: 8.4, y, w: 4.15, h: 0.85, margin: 0, valign: "middle", fontFace: F.body, fontSize: 11.5, color: C.muted });
     }
     h.footer(s, 32);
     s.addNotes("Everything from today is in the workshop repo. Start with README and docs/00-setup.md; clean up with scripts/teardown.");
@@ -102,16 +102,16 @@ module.exports = async function buildOutro(pres, h, icon) {
     const s = pres.addSlide();
     s.background = { color: C.ink };
     s.addText("Take the claw. Swap in your domain.", {
-      x: 0.7, y: 1.6, w: 11.9, h: 1.2, margin: 0, fontFace: F.head, fontSize: 40, color: "FFFFFF",
+      x: 0.6, y: 1.6, w: 12.0, h: 1.2, margin: 0, fontFace: F.head, fontSize: 40, color: "FFFFFF",
     });
     s.addText("Support, ops, research, whatever you build — a harness gives you a running start on an agent you can actually ship.", {
-      x: 0.7, y: 2.85, w: 10.5, h: 0.9, margin: 0, valign: "top", fontFace: F.body, fontSize: 18, color: C.violetText,
+      x: 0.6, y: 2.85, w: 10.5, h: 0.9, margin: 0, valign: "top", fontFace: F.body, fontSize: 18, color: C.violetText,
     });
-    const steps = [["1", "az login · ./scripts/provision.ps1"], ["2", "uv run preflight.py  ·  dotnet run --project Preflight"], ["3", "docs/01 → docs/04"]];
+    const steps = [["1", "az login  ·  ./scripts/provision.ps1"], ["2", "uv run preflight.py  ·  dotnet run --project Preflight"], ["3", "follow the lab guides in docs/"]];
     steps.forEach(([n, t], i) => {
       const y = 4.2 + i * 0.62;
-      h.pill(s, n, { x: 0.7, y, w: 0.46, h: 0.46, fill: C.violet, color: "FFFFFF", fontSize: 13 });
-      s.addText(t, { x: 1.35, y, w: 8, h: 0.46, margin: 0, valign: "middle", fontFace: F.code, fontSize: 14, color: "E5E7F5" });
+      h.pill(s, n, { x: 0.6, y, w: 0.46, h: 0.46, fill: C.violet, color: "FFFFFF", fontSize: 13 });
+      s.addText(t, { x: 1.25, y, w: 8, h: 0.46, margin: 0, valign: "middle", fontFace: F.code, fontSize: 14, color: "E5E7F5" });
     });
     s.addText("Questions?", { x: 8.9, y: 5.85, w: 3.83, h: 0.8, margin: 0, align: "right", fontFace: F.head, fontSize: 30, color: C.cyanBright });
     h.footer(s, 33, true);

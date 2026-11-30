@@ -77,7 +77,7 @@ Run Python commands from `python/` and .NET commands from `dotnet/`. Both read t
 ├── docs/                  Lab guides (00-04) and the facilitator guide
 ├── slides/                The session deck (.pptx) and its generator
 ├── foundry-skills/        The blog's financial-agent-rules skill (blog wording + a tightened version)
-├── python/                uv project: shared Textual console, claw steps 1-4, preflight, skill publisher
+├── python/                uv project: shared Textual console, claw steps 1-4, preflight, skill publisher, demo reset
 └── dotnet/                .NET 10 solution: shared console, claw steps 1-4, preflight
 ```
 
@@ -100,6 +100,9 @@ Everything here was run end-to-end on 2026-11-30 against a project provisioned b
 ```bash
 ./scripts/teardown.ps1      # or ./scripts/teardown.sh — deletes rg-maf-harness and purges the Foundry resource
 ```
+
+Provisioned with another environment name? Pass the same name: `./scripts/teardown.ps1 -EnvironmentName <name>`
+(bash: `ENVIRONMENT_NAME=<name> ./scripts/teardown.sh`).
 
 ## Credits
 

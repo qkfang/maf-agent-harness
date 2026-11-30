@@ -174,8 +174,8 @@ Try, in order (starts in **execute** mode):
 5. `Research MSFT, NVDA and SPY and summarize the latest news.` — fans out to the background research agent.
 6. `What's the capital of France?` — with the Foundry skill published, it declines (see above).
 
-Reset the confirmations afterwards: `git checkout -- python/build_your_own_claw/working && git clean -fd python/build_your_own_claw/working`
-(.NET: delete `bin/**/working` and rebuild).
+Reset the confirmations afterwards with `cd python && uv run reset_demo.py --keep-memory`, which restores the
+`working/` folders for both tracks.
 
 ## Use these building blocks in any agent
 

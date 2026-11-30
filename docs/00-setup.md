@@ -108,7 +108,7 @@ Use a modern terminal (Windows Terminal, iTerm2, VS Code) for colors and emoji.
 | .NET Part 3/4: `CodeAct disabled: Hyperlight isn't available on win-arm64` | Hyperlight ships for win-x64, linux-x64 and osx-arm64 and needs a hypervisor (on Windows enable *Windows Hypervisor Platform*). Set `CODEACT_PROVIDER=local` to use LocalCodeAct (runs Python locally, approval per run), or use the Python track (Monty). |
 | `429` / rate limits | Raise the deployment capacity (`-ChatModelCapacity`) or slow down; background agents run in parallel. |
 | Foundry memory: store creation fails | Memory is preview and only in some regions; remove `FOUNDRY_MEMORY_STORE` from `.env` to use file memory only. |
-| The sample folders changed after the shell demo | Reset: `git checkout -- python/build_your_own_claw/working && git clean -fd python/build_your_own_claw/working`. For .NET delete `bin/**/working` and rebuild. |
+| The sample folders changed after the shell demo | Reset both tracks with `cd python && uv run reset_demo.py --keep-memory`. Drop `--keep-memory` to also clear the Foundry memory facts. |
 
 ## Clean up
 
@@ -116,6 +116,8 @@ Use a modern terminal (Windows Terminal, iTerm2, VS Code) for colors and emoji.
 ./scripts/teardown.ps1      # or ./scripts/teardown.sh
 ```
 
-Deletes `rg-maf-harness` and purges the soft-deleted Foundry resource so the name can be reused.
+Deletes `rg-maf-harness` and purges the soft-deleted Foundry resource so the name can be reused. If you provisioned
+with another environment name, pass the same name: `./scripts/teardown.ps1 -EnvironmentName <name>` (bash:
+`ENVIRONMENT_NAME=<name> ./scripts/teardown.sh`).
 
 Next: [01 — Meet your agent harness and claw](01-meet-your-claw.md)

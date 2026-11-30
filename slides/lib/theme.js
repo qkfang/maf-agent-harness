@@ -13,7 +13,7 @@ const C = {
   text: "1B1F3B", muted: "565C75", faint: "9AA0B8", line: "DFE2EE",
   violet: "7C3AED", violetDeep: "5B21B6", violetSoft: "EFE9FE", violetText: "C4B5FD",
   cyan: "0E7490", cyanBright: "22D3EE", cyanSoft: "E0F5FA",
-  green: "15803D", greenBright: "4ADE80", greenSoft: "E4F6EA",
+  green: "166534", greenBright: "4ADE80", greenSoft: "E4F6EA",
   amber: "B45309", amberBright: "FBBF24", amberSoft: "FEF3C7",
   red: "B91C1C", redSoft: "FDE8E8",
   codeBg: "0F172A", codeText: "E2E8F0", codeMuted: "8492AD", codeString: "FCD34D", codeKeyword: "C4B5FD", codeType: "67E8F9",

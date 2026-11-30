@@ -161,10 +161,14 @@ async def step2(client: FoundryChatClient) -> None:
         r = await ask(agent, session, "I'm a conservative investor saving for a house in two years.")
         check("2", "Foundry memory provider active", foundry_memory is not None, "set FOUNDRY_MEMORY_STORE + FOUNDRY_EMBEDDING_MODEL")
         if foundry_memory is not None:
-            # Foundry extracts memories asynchronously; give it a moment, then ask from a brand-new session.
-            await asyncio.sleep(20)
-            r = await ask(agent, agent.create_session(), "What do you know about me and my goals? One sentence.")
-            recalled = any(word in r.text.lower() for word in ("conservative", "house"))
+            # Foundry processes memory updates in the background, so a new fact can take a minute or two to become
+            # searchable. Ask from a fresh session every 20 s for up to 3 minutes before failing.
+            recalled = False
+            deadline = time.monotonic() + 180
+            while not recalled and time.monotonic() < deadline:
+                await asyncio.sleep(20)
+                r = await ask(agent, agent.create_session(), "What do you know about me and my goals? One sentence.")
+                recalled = any(word in r.text.lower() for word in ("conservative", "house"))
             check("2", "Foundry memory recalls facts in a new session", recalled, r.text[:100])
 
 
@@ -270,16 +274,21 @@ async def main() -> int:
             return 1
     print(f"Project : {os.environ['FOUNDRY_PROJECT_ENDPOINT']}\nModel   : {os.environ['FOUNDRY_MODEL']}")
 
-    # Keep file memory ({cwd}/agent-file-memory) and other scratch output out of the repo.
-    os.chdir(tempfile.mkdtemp(prefix="claw-preflight-"))
-    client = FoundryChatClient(credential=AzureCliCredential())
-
-    for key in [args.step] if args.step else sorted(STEPS):
-        print(f"\n━━━ Part {key} ━━━")
+    # Work in a temporary directory so file memory ({cwd}/agent-file-memory) and other scratch output stay out of
+    # the repo. It's removed at the end.
+    original_cwd = os.getcwd()
+    with tempfile.TemporaryDirectory(prefix="claw-preflight-", ignore_cleanup_errors=True) as scratch:
+        os.chdir(scratch)
         try:
-            await STEPS[key](client)
-        except Exception as ex:  # noqa: BLE001 - report and continue with the next step
-            check(key, "step ran without errors", False, f"{type(ex).__name__}: {ex}")
+            client = FoundryChatClient(credential=AzureCliCredential())
+            for key in [args.step] if args.step else sorted(STEPS):
+                print(f"\n━━━ Part {key} ━━━")
+                try:
+                    await STEPS[key](client)
+                except Exception as ex:  # noqa: BLE001 - report and continue with the next step
+                    check(key, "step ran without errors", False, f"{type(ex).__name__}: {ex}")
+        finally:
+            os.chdir(original_cwd)  # Windows can't delete the current directory.
 
     failed = [c for c in CHECKS if not c.passed]
     print(f"\n━━━ Summary: {len(CHECKS) - len(failed)}/{len(CHECKS)} checks passed ━━━")
