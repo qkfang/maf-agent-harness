@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Minimal reactive console UI framework used by the shared harness console. -->
+
+</Project>
