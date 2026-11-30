@@ -1,0 +1,23 @@
+<Project>
+  <!-- Shared settings for every workshop project (standalone - no dependency on the agent-framework repo). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- MAAI001 / OPENAI001 / MEAI001: experimental Agent Framework, OpenAI and Microsoft.Extensions.AI APIs used by the samples. -->
+    <NoWarn>$(NoWarn);MAAI001;OPENAI001;MEAI001</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Samples call Environment.GetEnvironmentVariable(...). This alias routes those calls through
+    SampleHelpers.SampleEnvironment, which first loads the repo-root .env file (written by
+    scripts/provision.*) and prompts for any setting that is still missing.
+  -->
+  <ItemGroup>
+    <Using Include="SampleHelpers.SampleEnvironment" Alias="Environment" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared\SampleEnvironment.cs" Link="Shared\SampleEnvironment.cs" Visible="false" />
+    <PackageReference Include="DotNetEnv" />
+  </ItemGroup>
+</Project>
