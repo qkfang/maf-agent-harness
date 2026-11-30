@@ -1,4 +1,4 @@
-﻿# ClawAgent.Evals
+# ClawAgent.Evals
 
 Evaluation host for the production-ready claw.
 
@@ -12,5 +12,5 @@ to their normal approval behavior.
 
 ```bash
 cd dotnet
-dotnet run --project samples/02-agents/Harness/BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Evals
+dotnet run --project BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Evals
 ```

@@ -31,9 +31,7 @@ using ClawSample;
 using Harness.Shared.Console;
 using Harness.Shared.Console.OpenAI;
 using Harness.Shared.Console.ToolFormatters;
-using HyperlightSandbox.Guest.Python;
 using Microsoft.Agents.AI;
-using Microsoft.Agents.AI.Hyperlight;
 using Microsoft.Agents.AI.Tools.Shell;
 using Microsoft.Extensions.AI;
 
@@ -153,7 +151,8 @@ await using var shellExecutor = new LocalShellExecutor(new LocalShellExecutorOpt
 // CodeAct: a sandboxed Python interpreter the model can write and run code in to crunch numbers.
 // It runs on Hyperlight (a micro-VM, so it needs hardware virtualization). The guest module path is
 // resolved automatically from the Hyperlight.HyperlightSandbox.Guest.Python NuGet package.
-using var codeAct = new HyperlightCodeActProvider(HyperlightCodeActProviderOptions.CreateForWasm(PythonGuestModule.GetModulePath()));
+// Workshop addition: CodeActSetup falls back gracefully where Hyperlight isn't available (see CodeActSetup.cs).
+AIContextProvider? codeAct = CodeActSetup.Create(Console.WriteLine);
 // </codeact>
 
 // <create_agent>
@@ -162,7 +161,9 @@ using var codeAct = new HyperlightCodeActProvider(HyperlightCodeActProviderOptio
 // CodeAct.
 // The shell is wired up in two parts: the ShellEnvironmentProvider injects OS/shell/CWD info into the
 // system prompt, and the shell tool is registered below in ChatOptions.
-List<AIContextProvider> contextProviders = [skillsProvider, codeAct, new ShellEnvironmentProvider(shellExecutor)];
+List<AIContextProvider> contextProviders = codeAct is null
+    ? [skillsProvider, new ShellEnvironmentProvider(shellExecutor)]
+    : [skillsProvider, codeAct, new ShellEnvironmentProvider(shellExecutor)];
 
 AIAgent agent = chatClient.AsHarnessAgent(new HarnessAgentOptions
 {
@@ -220,7 +221,7 @@ try
 }
 finally
 {
-    codeAct?.Dispose();
+    (codeAct as IDisposable)?.Dispose();
     if (toolboxMcpClient is not null)
     {
         await toolboxMcpClient.DisposeAsync().ConfigureAwait(false);

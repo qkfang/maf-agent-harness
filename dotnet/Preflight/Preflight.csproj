@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Headless pre-flight check for the .NET track: builds the Part 1-3 claws with the same harness options as
+    the samples and runs scripted prompts against your Foundry project (Part 4 is covered by ClawAgent.Evals).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Hyperlight.HyperlightSandbox.Guest.Python" />
+    <PackageReference Include="Microsoft.Agents.AI.Foundry" />
+    <PackageReference Include="Microsoft.Agents.AI.Harness" />
+    <PackageReference Include="Microsoft.Agents.AI.Hyperlight" />
+    <PackageReference Include="Microsoft.Agents.AI.LocalCodeAct" />
+    <PackageReference Include="Microsoft.Agents.AI.Mcp" />
+    <PackageReference Include="Microsoft.Agents.AI.Tools.Shell" />
+  </ItemGroup>
+
+  <!-- Reuse Part 3's tools, research agent, skill-script runner and CodeAct setup (a superset of Parts 1-2). -->
+  <PropertyGroup>
+    <Step03Dir>..\BuildYourOwnClaw\Claw_Step03_ScalingCapabilities\</Step03Dir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Step03Dir)*.cs" Exclude="$(Step03Dir)Program.cs" LinkBase="Step03" />
+    <Compile Include="..\BuildYourOwnClaw\Claw_Step02b_SmallTradeRule\SmallTradeRule.cs" LinkBase="Step02b" />
+    <Content Include="$(Step03Dir)skills\**\*" LinkBase="skills" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(Step03Dir)working\**\*" LinkBase="working" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

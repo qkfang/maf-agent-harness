@@ -212,7 +212,9 @@ async def _connect_foundry_toolbox(stack: AsyncExitStack, url: str) -> ClientSes
             follow_redirects=True,
         )
     )
-    read, write, _ = await stack.enter_async_context(streamable_http_client(url=url, http_client=http_client))
+    # Workshop fix: mcp 1.x yields (read, write, get_session_id) while mcp 2.x yields (read, write).
+    streams = await stack.enter_async_context(streamable_http_client(url=url, http_client=http_client))
+    read, write = streams[0], streams[1]
     session = await stack.enter_async_context(ClientSession(read, write))
     await session.initialize()
     return session

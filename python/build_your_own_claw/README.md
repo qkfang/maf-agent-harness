@@ -2,19 +2,25 @@
 
 Runnable Python samples for the [**"Build your own claw and agent harness with Microsoft Agent Framework"** blog](https://devblogs.microsoft.com/agent-framework/build-your-own-claw-and-agent-harness-with-microsoft-agent-framework)
 series. Each step builds a personal finance / investing assistant on top of
-`create_harness_agent`, reusing the shared harness `console` package in the parent `harness/`
-directory.
+`create_harness_agent`, reusing the shared harness `console` package in the parent `python/`
+directory. Run every command below from the `python/` folder after `uv sync`.
 
 - **Part 1 — `claw_step01_meet_your_claw.py`** — the minimal harness.
 - **Part 2 — `claw_step02_working_with_data.py`** — file access, approvals, and durable memory.
+  - **Part 2b (workshop extra) — `claw_step02b_auto_approve_small_trades.py`** — the blog's custom
+    "auto-approve trades under $1,000" rule and a custom file-memory folder.
 - **Part 3 — `claw_step03_scaling_capabilities.py`** — skills, shell, CodeAct, and background agents.
+- **Part 4 — `claw_step04_production_ready/`** — shared agent factory + console, evals, and Foundry hosted hosts.
 
 ## Prerequisites
 
-1. A Microsoft Foundry project with a deployed model.
+1. A Microsoft Foundry project with a deployed model — `scripts/provision.ps1` (or `.sh`) creates one and
+   writes the repo-root `.env` that these samples load automatically.
 2. Azure CLI installed and authenticated (`az login`).
 
 ## Environment variables
+
+Set by the generated `.env` (or export them yourself):
 
 ```bash
 export FOUNDRY_PROJECT_ENDPOINT="https://your-project.services.ai.azure.com/api/projects/your-project"
@@ -43,8 +49,8 @@ Builds the foundation of the assistant on top of `create_harness_agent`.
 ### Running
 
 ```bash
-# From the repository root, using a PEP 723 compatible runner:
-uv run python/samples/02-agents/harness/build_your_own_claw/claw_step01_meet_your_claw.py
+# From the python/ folder of this repo:
+uv run build_your_own_claw/claw_step01_meet_your_claw.py
 ```
 
 ### What to expect
@@ -105,7 +111,7 @@ When these are not set, the sample runs with file memory only and prints a note.
 ### Running
 
 ```bash
-uv run python/samples/02-agents/harness/build_your_own_claw/claw_step02_working_with_data.py
+uv run build_your_own_claw/claw_step02_working_with_data.py
 ```
 
 ### What to expect
@@ -160,7 +166,7 @@ When this is not set, the sample runs with the local file skills only, and print
 ### Running
 
 ```bash
-uv run python/samples/02-agents/harness/build_your_own_claw/claw_step03_scaling_capabilities.py
+uv run build_your_own_claw/claw_step03_scaling_capabilities.py
 ```
 
 ### What to expect
@@ -184,3 +190,9 @@ Try these in order (the sample starts in **execute** mode — quick lookups don'
 
 See the [Part 3 blog post](https://devblogs.microsoft.com/agent-framework/agent-harness-scaling-the-claw-or-harness-capabilities/)
 for more on the `financial-agent-rules` skill — including the SKILL.md to publish to your Foundry toolbox.
+
+> **Workshop helper:** `uv run publish_foundry_skill.py` publishes `../foundry-skills/financial-agent-rules`
+> to a `claw-toolbox` toolbox in your project and writes `FOUNDRY_TOOLBOX_MCP_SERVER_URL` /
+> `TOOLBOX_MCP_SERVER_URL` to `.env`. The blog's exact wording is kept in
+> `../foundry-skills/blog-original/` — with current GPT-5.x models it's often *not* loaded for off-topic
+> questions, which makes a nice "tighten the rule centrally, no redeploy" demo (see `docs/03-scaling-capabilities.md`).

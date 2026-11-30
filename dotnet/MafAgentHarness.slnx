@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/BuildYourOwnClaw/">
     <Project Path="BuildYourOwnClaw/Claw_Step01_MeetYourClaw/Claw_Step01_MeetYourClaw.csproj" />
+    <Project Path="BuildYourOwnClaw/Claw_Step02b_SmallTradeRule/Claw_Step02b_SmallTradeRule.csproj" />
     <Project Path="BuildYourOwnClaw/Claw_Step02_WorkingWithData/Claw_Step02_WorkingWithData.csproj" />
     <Project Path="BuildYourOwnClaw/Claw_Step03_ScalingCapabilities/Claw_Step03_ScalingCapabilities.csproj" />
   </Folder>
@@ -14,4 +15,5 @@
   <Project Path="ConsoleReactiveFramework/ConsoleReactiveFramework.csproj" />
   <Project Path="Harness_Shared_Console/Harness_Shared_Console.csproj" />
   <Project Path="Harness_Shared_Console_OpenAI/Harness_Shared_Console_OpenAI.csproj" />
+  <Project Path="Preflight/Preflight.csproj" />
 </Solution>

@@ -2,3 +2,36 @@
 **/obj/
 **/__pycache__/
 .env
+
+# --- Local configuration (see .env.example) ---
+.env.*
+!.env.example
+
+# --- Python ---
+.venv/
+*.pyc
+.pytest_cache/
+
+# --- .NET ---
+**/out/
+*.user
+.vs/
+
+# --- Agent runtime output ---
+agent-file-memory/
+agent-memory/
+# Reports and other files the claw writes next to the sample data (portfolio.csv + confirmations stay tracked).
+python/build_your_own_claw/working/*
+!python/build_your_own_claw/working/portfolio.csv
+!python/build_your_own_claw/working/confirmations/
+
+# --- azd (hosted agent deployment) ---
+.azure/
+
+# --- Slides build ---
+slides/node_modules/
+slides/render/
+
+# --- OS ---
+.DS_Store
+Thumbs.db

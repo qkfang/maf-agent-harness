@@ -55,7 +55,7 @@ note.
 
 ```bash
 cd dotnet
-dotnet run --project samples/02-agents/Harness/BuildYourOwnClaw/Claw_Step02_WorkingWithData
+dotnet run --project BuildYourOwnClaw/Claw_Step02_WorkingWithData
 ```
 
 ## What to expect

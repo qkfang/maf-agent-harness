@@ -49,6 +49,7 @@ from agent_framework_tools.shell import LocalShellTool, ShellPolicy
 from azure.core.credentials import TokenCredential
 from azure.identity import AzureCliCredential, InteractiveBrowserCredential
 from dotenv import load_dotenv
+from mcp import Client
 from mcp.client.session import ClientSession
 from pydantic import Field
 
@@ -152,15 +153,19 @@ def place_trade(
 
 
 # <skills>
-def _require_toolbox_session(toolbox: FoundryToolbox) -> ClientSession:
-    """Return the toolbox's live MCP session, or explain why it is not there yet."""
-    session = toolbox.session
-    if session is None:
+def _require_toolbox_session(toolbox: FoundryToolbox) -> Client | ClientSession:
+    """Return the toolbox's live MCP client, or explain why it is not there yet."""
+    # Workshop fix: since agent-framework 1.26 an MCP tool's framework-owned connection is a high-level
+    # ``mcp.Client`` and the old ``toolbox.session`` accessor is deprecated (it returns None for those
+    # connections). MCPSkillsSource accepts either, so hand it the live client (or a legacy session).
+    connection = getattr(toolbox, "_connection", None)
+    live = getattr(connection, "client", None) or getattr(connection, "session", None)
+    if live is None:
         raise RuntimeError(
             "The Foundry Toolbox is not connected, so its skills cannot be read. It is connected by "
             "the agent because it is passed via ``tools=``; make sure that wiring is still in place."
         )
-    return session
+    return live
 
 
 def _build_skills_provider(credential: TokenCredential) -> tuple[SkillsProvider, list[Any]]:

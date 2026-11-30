@@ -126,7 +126,7 @@ async def step1(client: FoundryChatClient) -> None:
     execute_mode(agent, session)
 
     r = await ask(agent, session, "What's the price of MSFT?")
-    check("1", "custom tool get_stock_price", used(r, "get_stock_price") and "462.97" in r.text, f"tools={r.tools}")
+    check("1", "custom tool get_stock_price", used(r, "get_stock_price") and "462.97" in r.text, f"tools={sorted(set(r.tools))}")
     r = await ask(agent, session, "Any recent news on NVDA? Two short bullet points with sources.")
     check("1", "hosted web search answers with news", len(r.text) > 40, f"{len(r.text)} chars")
     r = await ask(agent, session, "Add MSFT, NVDA and SPY to my watch list.")
@@ -160,6 +160,31 @@ async def step2(client: FoundryChatClient) -> None:
         check("2", "approved trade executes", "TRADE-" in r.text or "confirmation" in r.text.lower())
         r = await ask(agent, session, "I'm a conservative investor saving for a house in two years.")
         check("2", "Foundry memory provider active", foundry_memory is not None, "set FOUNDRY_MEMORY_STORE + FOUNDRY_EMBEDDING_MODEL")
+        if foundry_memory is not None:
+            # Foundry extracts memories asynchronously; give it a moment, then ask from a brand-new session.
+            await asyncio.sleep(20)
+            r = await ask(agent, agent.create_session(), "What do you know about me and my goals? One sentence.")
+            recalled = any(word in r.text.lower() for word in ("conservative", "house"))
+            check("2", "Foundry memory recalls facts in a new session", recalled, r.text[:100])
+
+
+async def step2b(client: FoundryChatClient) -> None:
+    import claw_step02_working_with_data as s2
+    from claw_step02b_auto_approve_small_trades import auto_approve_small_trades
+
+    agent = create_harness_agent(
+        client=client,
+        agent_instructions=s2.FINANCE_INSTRUCTIONS,
+        tools=[s2.get_stock_price, s2.place_trade],
+        file_access_store=FileSystemAgentFileStore(str(s2._WORKING_DIR)),
+        auto_approval_rules=[FileAccessProvider.read_only_tools_auto_approval_rule, auto_approve_small_trades],
+        mode_provider=AgentModeProvider(default_mode="execute"),
+    )
+    session = agent.create_session()
+    r = await ask(agent, session, "Buy 2 shares of AAPL.")
+    check("2b", "small trade (<$1,000) auto-approved", used(r, "place_trade") and not r.approvals, f"approvals={r.approvals}")
+    r = await ask(agent, session, "Buy 10 shares of MSFT.")
+    check("2b", "large trade still prompts", "place_trade" in r.approvals, f"approvals={r.approvals}")
 
 
 async def step3(client: FoundryChatClient) -> None:
@@ -192,6 +217,9 @@ async def step3(client: FoundryChatClient) -> None:
         check("3", "shell (run_shell, approval-gated)", used(r, "shell"), f"approvals={r.approvals}")
         r = await ask(agent, session, "Research MSFT and NVDA in parallel with the background research agent, then summarize in one bullet each.")
         check("3", "background agents fan out", used(r, "background"), f"tools={sorted(set(r.tools))}")
+        if os.environ.get("FOUNDRY_TOOLBOX_MCP_SERVER_URL"):
+            r = await ask(agent, agent.create_session(), "What's the capital of France?")
+            check("3", "Foundry skill (toolbox MCP) declines off-topic", "paris" not in r.text.lower(), r.text[:100])
 
 
 async def step4(_: FoundryChatClient) -> None:
@@ -207,15 +235,24 @@ async def step4(_: FoundryChatClient) -> None:
         r = await ask(agent, session, "Value MSFT for me.")
         check("4", "shared factory (build_claw_agent) answers", any(ch.isdigit() for ch in r.text))
         r = await ask(agent, session, "What's the capital of France?")
-        check(
-            "4",
-            "off-topic prompt handled (informational)",
-            len(r.text) > 0,
-            "it declines only once the financial-agent-rules Foundry skill is published (Part 3 stretch goal)",
-        )
+        if os.environ.get("TOOLBOX_MCP_SERVER_URL"):
+            check("4", "Foundry skill (toolbox) declines off-topic", "paris" not in r.text.lower(), r.text[:100])
+        else:
+            check(
+                "4",
+                "off-topic prompt handled (informational)",
+                len(r.text) > 0,
+                "declines once the financial-agent-rules Foundry skill is published (uv run publish_foundry_skill.py)",
+            )
 
 
-STEPS: dict[str, Callable[[FoundryChatClient], Awaitable[None]]] = {"1": step1, "2": step2, "3": step3, "4": step4}
+STEPS: dict[str, Callable[[FoundryChatClient], Awaitable[None]]] = {
+    "1": step1,
+    "2": step2,
+    "2b": step2b,
+    "3": step3,
+    "4": step4,
+}
 
 
 async def main() -> int:

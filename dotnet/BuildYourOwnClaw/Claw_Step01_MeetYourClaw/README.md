@@ -34,7 +34,7 @@ export FOUNDRY_MODEL="gpt-5.4"
 
 ```bash
 cd dotnet
-dotnet run --project samples/02-agents/Harness/BuildYourOwnClaw/Claw_Step01_MeetYourClaw
+dotnet run --project BuildYourOwnClaw/Claw_Step01_MeetYourClaw
 ```
 
 ## What to expect

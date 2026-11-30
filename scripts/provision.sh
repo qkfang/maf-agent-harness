@@ -63,6 +63,9 @@ FOUNDRY_MODEL=$(out FOUNDRY_MODEL)
 # Used by Part 4 (.NET factory/evals and the hosted agent).
 AZURE_AI_MODEL_DEPLOYMENT_NAME=$(out AZURE_AI_MODEL_DEPLOYMENT_NAME)
 
+# Make DefaultAzureCredential (used by the .NET samples and hosted hosts) use your `az login` session,
+# instead of whichever Visual Studio / VS Code / azd account it finds first.
+AZURE_TOKEN_CREDENTIALS=AzureCliCredential
 # --- Part 2: Foundry memory (fine-grained, automatic). Remove these two lines to use file memory only. ---
 FOUNDRY_MEMORY_STORE=${MEMORY_STORE_NAME}
 FOUNDRY_EMBEDDING_MODEL=$(out FOUNDRY_EMBEDDING_MODEL)
@@ -80,6 +83,14 @@ APPLICATIONINSIGHTS_CONNECTION_STRING=${APPINSIGHTS_CONNECTION_STRING}
 
 # --- Part 4: governance (optional, needs a Microsoft 365 E5 tenant + Purview app registration) ---
 # PURVIEW_CLIENT_APP_ID=<app-registration-client-id>
+
+# --- .NET samples ---
+# Don't prompt interactively for optional settings that are missing (SampleEnvironment).
+AF_DEMO_NONINTERACTIVE=1
+# CodeAct provider for the .NET Part 3/4 samples: hyperlight (default) | local | none.
+# Hyperlight needs win-x64, linux-x64 or osx-arm64 with a hypervisor. "local" (LocalCodeAct) runs
+# model-written Python in a local child process (not sandboxed) and asks for approval on every run.
+# CODEACT_PROVIDER=hyperlight
 
 # --- Reference ---
 AZURE_SUBSCRIPTION_ID=$(out AZURE_SUBSCRIPTION_ID)

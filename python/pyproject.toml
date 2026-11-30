@@ -4,22 +4,23 @@ version = "1.0.0"
 description = "Hands-on workshop: build your own claw / agent harness with Microsoft Agent Framework and Microsoft Foundry (Python)."
 readme = "README.md"
 requires-python = ">=3.11"
+# Microsoft Agent Framework packages are pinned to the versions this workshop was tested with.
 dependencies = [
     # Microsoft Agent Framework: core harness (create_harness_agent, providers, approvals, skills, evals)
-    "agent-framework-core>=1.26.0",
+    "agent-framework-core==1.26.0",
     # Microsoft Foundry chat client, Foundry memory, Foundry evals, Foundry toolbox
-    "agent-framework-foundry>=1.16.2",
+    "agent-framework-foundry==1.16.2",
     # Part 3: shell tool (LocalShellTool, ShellPolicy)
-    "agent-framework-tools>=1.0.0b261112",
+    "agent-framework-tools==1.0.0b261112",
     # Part 3: CodeAct (Monty cross-platform interpreter)
-    "agent-framework-monty>=1.0.0b261112",
+    "agent-framework-monty==1.0.0b261112",
     # Part 4: Foundry Hosted Agent (ResponsesHostServer)
-    "agent-framework-foundry-hosting>=1.0.0b261112",
+    "agent-framework-foundry-hosting==1.0.0b261112",
     # Part 4: Microsoft Purview governance middleware
-    "agent-framework-purview>=1.0.0b261112",
-    "azure-ai-projects",
-    "azure-identity",
-    "mcp",
+    "agent-framework-purview==1.0.0b261112",
+    "azure-ai-projects>=2.11.0",
+    "azure-identity>=1.27.0",
+    "mcp>=2.3.0",
     "httpx",
     "opentelemetry-api",
     "python-dotenv",

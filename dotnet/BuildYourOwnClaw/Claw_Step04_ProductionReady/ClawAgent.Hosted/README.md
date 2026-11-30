@@ -1,4 +1,4 @@
-﻿# ClawAgent.Hosted
+# ClawAgent.Hosted
 
 ASP.NET host that serves the shared claw through the Foundry Responses hosting APIs.
 
@@ -97,19 +97,26 @@ await using ClawAgentBuild build = await ClawAgentFactory.CreateAsync(new ClawAg
 ## Run locally
 
 ```bash
-cd dotnet/samples/02-agents/Harness/BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Hosted
-dotnet run
+cd dotnet/BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Hosted
+dotnet run --urls http://localhost:8088
+```
+
+On Windows set `LOCAL_CODEACT_PYTHON=python` first (the default `python3` may resolve to the Microsoft Store
+alias). Then call it with the Responses protocol:
+
+```bash
+curl -s http://localhost:8088/responses -H "Content-Type: application/json" -d '{"input": "What is the price of NVDA?"}'
 ```
 
 ## Deploy to Foundry (container path)
 
 This project deploys as a **container image** (not Foundry's source-code/zip path).
 
-The project uses `ProjectReference` to sibling and
-framework sources (`ClawAgent`, `Microsoft.Agents.AI.Foundry`, `.Foundry.Hosting`,
-`.LocalCodeAct`) and the repo's Central Package Management (`dotnet/Directory.Packages.props`).
+In this workshop repo the Agent Framework comes from NuGet, but the project still uses a `ProjectReference`
+to the sibling `ClawAgent` project and the repo's Central Package Management (`dotnet/Directory.Packages.props`,
+`dotnet/Directory.Build.props`).
 
-Because the ProjectReferences point outside this folder, a standard in-container `dotnet publish`
+Because those references point outside this folder, a standard in-container `dotnet publish`
 can't resolve them. So the flow is **two explicit steps**: publish locally first, then build/deploy
 the image (this is what [`Dockerfile`](./Dockerfile) expects — it just
 `COPY`s the pre-published `out/`).
@@ -129,11 +136,11 @@ By default azd builds the image **remotely in Azure Container Registry**, so you
 Docker. Set `remoteBuild: false` under the `docker:` options in `azure.yaml` to build locally
 (requires Docker Desktop).
 
-**2. Build and publish the app separately** (on your machine, inside the full repo, so the
-ProjectReferences and package versions resolve). Target the container runtime (glibc x64):
+**2. Build and publish the app separately** (on your machine, inside this repo, so the
+ProjectReference and package versions resolve). Target the container runtime (glibc x64):
 
 ```bash
-cd dotnet/samples/02-agents/Harness/BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Hosted
+cd dotnet/BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Hosted
 dotnet publish -c Release -f net10.0 -r linux-x64 --self-contained false -o out
 ```
 

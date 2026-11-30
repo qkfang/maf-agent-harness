@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Workshop extra for Part 2: the blog's "auto-approve small trades" rule and a custom file-memory folder.
+    Reuses Step 02's tools and working/ data.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Microsoft.Agents.AI.Foundry" />
+    <PackageReference Include="Microsoft.Agents.AI.Harness" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Harness_Shared_Console\Harness_Shared_Console.csproj" />
+    <ProjectReference Include="..\..\Harness_Shared_Console_OpenAI\Harness_Shared_Console_OpenAI.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <Step02Dir>..\Claw_Step02_WorkingWithData\</Step02Dir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Step02Dir)StockTools.cs;$(Step02Dir)TradingTools.cs" LinkBase="Step02" />
+    <Content Include="$(Step02Dir)working\**\*" LinkBase="working" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -53,7 +53,7 @@ prints a note.
 
 ```bash
 cd dotnet
-dotnet run --project samples/02-agents/Harness/BuildYourOwnClaw/Claw_Step03_ScalingCapabilities
+dotnet run --project BuildYourOwnClaw/Claw_Step03_ScalingCapabilities
 ```
 
 ## What to expect

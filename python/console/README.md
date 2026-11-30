@@ -14,7 +14,7 @@ await run_agent_async(
 )
 ```
 
-See [`harness_research.py`](../harness_research.py) for a complete example.
+See [`build_your_own_claw/claw_step01_meet_your_claw.py`](../build_your_own_claw/claw_step01_meet_your_claw.py) for a complete example.
 
 ## Package Structure
 

@@ -38,12 +38,17 @@ export OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4317"
 > **How the toolbox is wired.** `agent.py` uses `FoundryToolbox` (from `agent_framework.foundry`)
 > with `load_tools=False`, so only the toolbox's Agent Skills are surfaced, and passes it to the
 > agent via `tools=` — that is what connects its MCP session. `MCPSkillsSource` then reads skills
-> from `toolbox.session`, aggregated with the local file skills. `FoundryToolbox` authenticates each
+> from the toolbox's live MCP connection, aggregated with the local file skills. `FoundryToolbox` authenticates each
 > request and forwards the platform's per-request `x-agent-foundry-call-id`. See
-> [`04-hosting/foundry-hosted-agents/responses/foundry_toolbox_mcp_skills`](../../../../04-hosting/foundry-hosted-agents/responses/foundry_toolbox_mcp_skills)
-> for the minimal version of this pattern. Hosted runs connect the toolbox because
+> [Create and manage a toolbox in Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox#attach-skills-to-a-toolbox)
+> for the pattern. Hosted runs connect the toolbox because
 > `ResponsesHostServer` enters the agent; `console_app.py` and `evals.py` do it explicitly with
 > `async with agent:`.
+>
+> *Workshop note:* since `agent-framework` 1.26 the toolbox's framework-owned connection is a high-level
+> `mcp.Client` and `toolbox.session` is deprecated (returns `None`), so `_require_toolbox_session` hands
+> `MCPSkillsSource` the live client instead. Publish the blog's skill with
+> `uv run publish_foundry_skill.py` (from `python/`), which also sets `TOOLBOX_MCP_SERVER_URL` in `.env`.
 
 > **The hosted agent's managed identity needs the `Foundry User` role.** This is the single most
 > likely reason a Toolbox skill fails to load, and the failure actively misleads you: connecting to
@@ -75,18 +80,22 @@ export OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4317"
 
 ## Run locally
 
-```bash
-uv run --prerelease=allow python/samples/02-agents/harness/build_your_own_claw/claw_step04_production_ready/console_app.py
-```
+From the `python/` folder of this repo (dependencies come from `python/pyproject.toml`):
 
-> **Why `--prerelease=allow`?** These entry points depend on `agent-framework-foundry-hosting`
-> (it provides `FoundryToolbox`), which is currently a prerelease. Without the flag uv refuses to
-> resolve the PEP 723 dependency block and the run fails before it starts.
+```bash
+uv run build_your_own_claw/claw_step04_production_ready/console_app.py
+```
 
 ## Host with Foundry
 
 ```bash
-uv run --prerelease=allow python/samples/02-agents/harness/build_your_own_claw/claw_step04_production_ready/hosted.py
+uv run build_your_own_claw/claw_step04_production_ready/hosted.py
+```
+
+The host listens on `http://localhost:8088`. Call it with the Responses protocol, for example:
+
+```bash
+curl -s http://localhost:8088/responses -H "Content-Type: application/json" -d '{"input": "What is the price of NVDA?"}'
 ```
 
 The hosted version **disables file access and shell** on the container. In a shared, hosted environment, giving the model arbitrary read/write access to the container filesystem or letting it run shell commands is a serious security risk (data exfiltration, tampering, persistence), and the local confirmations vault the shell operates on doesn't exist there. Background agents and Monty CodeAct (alpha) remain enabled. If you need file access when hosted, pass an external `file_access_store` (for example, one backed by Azure Blob Storage) instead of the container disk.
@@ -99,7 +108,7 @@ to `{cwd}/agent-file-memory` by default, and the deployed code directory (`/app`
 ### Deploy to Foundry
 
 ```bash
-cd python/samples/02-agents/harness/build_your_own_claw/claw_step04_production_ready
+cd python/build_your_own_claw/claw_step04_production_ready
 azd ai agent init -m agent.manifest.yaml --entry-point hosted.py
 azd deploy
 ```
@@ -114,7 +123,7 @@ you must point it at `hosted.py`. We therefore pass `--entry-point hosted.py` to
 ## Run evals
 
 ```bash
-uv run --prerelease=allow python/samples/02-agents/harness/build_your_own_claw/claw_step04_production_ready/evals.py
+uv run build_your_own_claw/claw_step04_production_ready/evals.py
 ```
 
 Local evals use `LocalEvaluator` custom checks. When `FOUNDRY_PROJECT_ENDPOINT` is set, the sample also runs `FoundryEvals` with relevance and coherence.

@@ -4,9 +4,7 @@ using System.ClientModel.Primitives;
 using Azure.AI.Projects;
 using Azure.Core;
 using Azure.Identity;
-using HyperlightSandbox.Guest.Python;
 using Microsoft.Agents.AI;
-using Microsoft.Agents.AI.Hyperlight;
 using Microsoft.Agents.AI.Purview;
 using Microsoft.Agents.AI.Tools.Shell;
 using Microsoft.Extensions.AI;
@@ -195,11 +193,17 @@ public static class ClawAgentFactory
         AIContextProvider? codeAct = null;
         if (options.EnableCodeAct)
         {
-            codeAct = options.CodeActProvider
-                ?? new HyperlightCodeActProvider(HyperlightCodeActProviderOptions.CreateForWasm(PythonGuestModule.GetModulePath()));
-            log(options.CodeActProvider is not null
-                ? "CodeAct enabled (custom provider). "
-                : "CodeAct enabled (Hyperlight VM-isolated sandbox). ");
+            if (options.CodeActProvider is not null)
+            {
+                codeAct = options.CodeActProvider;
+                log("CodeAct enabled (custom provider). ");
+            }
+            else
+            {
+                // Workshop addition: Hyperlight by default, with a graceful fallback where it isn't
+                // available (see CodeActSetup.cs).
+                codeAct = CodeActSetup.Create(log);
+            }
         }
         else
         {

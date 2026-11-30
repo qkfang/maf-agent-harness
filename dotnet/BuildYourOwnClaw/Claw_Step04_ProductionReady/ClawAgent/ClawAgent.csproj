@@ -8,6 +8,7 @@
     <PackageReference Include="Microsoft.Agents.AI.Foundry" />
     <PackageReference Include="Microsoft.Agents.AI.Harness" />
     <PackageReference Include="Microsoft.Agents.AI.Hyperlight" />
+    <PackageReference Include="Microsoft.Agents.AI.LocalCodeAct" />
     <PackageReference Include="Microsoft.Agents.AI.Mcp" />
     <PackageReference Include="Microsoft.Agents.AI.Purview" />
     <PackageReference Include="Microsoft.Agents.AI.Tools.Shell" />

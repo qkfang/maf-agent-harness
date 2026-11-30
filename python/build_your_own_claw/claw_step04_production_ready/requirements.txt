@@ -1,10 +1,12 @@
-agent-framework-core
-agent-framework-foundry
-agent-framework-foundry-hosting>=1.0.0a260630
-agent-framework-tools
-agent-framework-monty
-agent-framework-purview
-mcp
+# Installed into the Foundry Hosted Agent container by code (ZIP) deployment. Pinned to the versions this
+# workshop was tested with (keep in sync with ../../pyproject.toml).
+agent-framework-core==1.26.0
+agent-framework-foundry==1.16.2
+agent-framework-foundry-hosting==1.0.0b261112
+agent-framework-tools==1.0.0b261112
+agent-framework-monty==1.0.0b261112
+agent-framework-purview==1.0.0b261112
+mcp>=2.3.0
 httpx
-azure-identity
+azure-identity>=1.27.0
 python-dotenv
