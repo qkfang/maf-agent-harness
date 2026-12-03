@@ -49,6 +49,11 @@ _CLAW_DIR = _HERE / "build_your_own_claw"
 sys.path.insert(0, str(_CLAW_DIR))
 sys.path.insert(0, str(_CLAW_DIR / "claw_step04_production_ready"))
 
+# Windows consoles default to cp1252, which can't print the ✅/👤 markers.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 
 @dataclass
 class TurnResult:

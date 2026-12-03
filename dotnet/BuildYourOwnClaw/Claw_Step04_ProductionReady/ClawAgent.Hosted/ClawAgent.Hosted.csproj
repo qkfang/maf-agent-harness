@@ -6,7 +6,6 @@
     <PackageReference Include="Azure.Identity" />
     <PackageReference Include="Microsoft.Agents.AI.Foundry" />
     <PackageReference Include="Microsoft.Agents.AI.Foundry.Hosting" />
-    <PackageReference Include="Microsoft.Agents.AI.LocalCodeAct" />
   </ItemGroup>
 
   <ItemGroup>

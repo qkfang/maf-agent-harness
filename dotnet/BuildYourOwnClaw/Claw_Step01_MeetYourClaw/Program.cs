@@ -76,6 +76,17 @@ IChatClient chatClient =
     .AsIChatClient(deploymentName);
 // </create_client>
 
+// The harness announces a mode switch ("[Mode changed: ...]") as a user-role message. Foundry's
+// default content filter (Prompt Shields) can flag that as a jailbreak attempt and block the whole
+// turn after you switch from plan to execute mode. Sending it as a system-role message avoids that.
+chatClient = chatClient
+    .AsBuilder()
+    .Use(null, (messages, options, inner, ct) => inner.GetStreamingResponseAsync(
+        messages.Select(m => m.Role == ChatRole.User && m.Text.StartsWith("[Mode changed:", StringComparison.Ordinal)
+            ? new ChatMessage(ChatRole.System, m.Text)
+            : m).ToList(), options, ct))
+    .Build();
+
 // <create_agent>
 // Turn the chat client into a HarnessAgent. AsHarnessAgent pre-configures function invocation,
 // per-service-call chat history persistence, TodoProvider, AgentModeProvider, and web search.

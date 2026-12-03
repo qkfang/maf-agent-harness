@@ -82,6 +82,16 @@ public sealed class ClawAgentFactoryOptions
     public AgentFileStore? FileStore { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the harness keeps file-based session memory.
+    /// </summary>
+    /// <remarks>
+    /// Enabled by default. The harness writes notes under <c>{cwd}/agent-file-memory</c>, which fails
+    /// on a hosted container whose app directory is read-only (the agent crashes at startup), so
+    /// hosted hosts should disable it.
+    /// </remarks>
+    public bool EnableFileMemory { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets a value indicating whether the agent can run shell commands on the host.
     /// </summary>
     /// <remarks>

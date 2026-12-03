@@ -105,7 +105,7 @@ Use a modern terminal (Windows Terminal, iTerm2, VS Code) for colors and emoji.
 | --- | --- |
 | `401` / `403` right after provisioning | Role assignments take a few minutes to propagate — wait and retry. |
 | .NET: `Identity(object id: …) does not have permissions …` | `DefaultAzureCredential` picked a Visual Studio / VS Code / azd account. Keep `AZURE_TOKEN_CREDENTIALS=AzureCliCredential` in `.env` (default) or sign that tool into the right tenant. |
-| .NET Part 3/4: `CodeAct disabled: Hyperlight isn't available on win-arm64` | Hyperlight ships for win-x64, linux-x64 and osx-arm64 and needs a hypervisor (on Windows enable *Windows Hypervisor Platform*). Set `CODEACT_PROVIDER=local` to use LocalCodeAct (runs Python locally, approval per run), or use the Python track (Monty). |
+| .NET Part 3/4: `Hyperlight isn't available on win-arm64 ... falling back to LocalCodeAct` | Hyperlight ships for win-x64, linux-x64 and osx-arm64 and needs a hypervisor (on Windows enable *Windows Hypervisor Platform*). Otherwise CodeAct automatically uses LocalCodeAct (runs Python locally, approval per run, needs `python` on PATH or `LOCAL_CODEACT_PYTHON`), or use the Python track (Monty). |
 | `429` / rate limits | Raise the deployment capacity (`-ChatModelCapacity`) or slow down; background agents run in parallel. |
 | Foundry memory: store creation fails | Memory is preview and only in some regions; remove `FOUNDRY_MEMORY_STORE` from `.env` to use file memory only. |
 | The sample folders changed after the shell demo | Reset both tracks with `cd python && uv run reset_demo.py --keep-memory`. Drop `--keep-memory` to also clear the Foundry memory facts. |

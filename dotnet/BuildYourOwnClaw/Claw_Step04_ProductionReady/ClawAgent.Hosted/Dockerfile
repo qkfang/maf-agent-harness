@@ -20,15 +20,9 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
-# LocalCodeAct spawns Python to run and validate model-generated code, so the image needs python3.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 \
-    && rm -rf /var/lib/apt/lists/*
-
 COPY out/ .
 EXPOSE 8088
 ENV ASPNETCORE_URLS=http://+:8088
-ENV LOCAL_CODEACT_PYTHON=python3
 # The container is non-interactive: never block on a console prompt for a missing setting.
 ENV AF_DEMO_NONINTERACTIVE=1
 ENTRYPOINT ["dotnet", "ClawAgent.Hosted.dll"]

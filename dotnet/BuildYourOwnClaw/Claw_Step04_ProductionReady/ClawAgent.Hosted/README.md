@@ -8,7 +8,7 @@ The host is deliberately thin:
 var builder = WebApplication.CreateBuilder(args);
 
 // Wires up the Responses API host for the agent and auto-applies OpenTelemetry.
-builder.Services.AddFoundryResponses(build.Agent);
+builder.AddFoundryResponses(build.Agent);
 
 var app = builder.Build();
 
@@ -66,15 +66,13 @@ await using ClawAgentBuild build = await ClawAgentFactory.CreateAsync(new ClawAg
 });
 ```
 
-## CodeAct runs on LocalCodeAct here, not Hyperlight
+## CodeAct is disabled here
 
 The local hosts give the model a **Hyperlight**-backed CodeAct sandbox, which runs guest code in a
 VM-isolated micro-sandbox. That needs a hypervisor (KVM) and FUSE — neither of which an unprivileged
 Foundry hosted container exposes — so the Hyperlight provider can't initialize its sandbox when
-hosted, and the agent never becomes ready.
-
-The hosted build instead supplies a **`LocalCodeActProvider`**, which runs the generated Python in a
-child process and relies on the hosted container itself as the isolation boundary:
+hosted, and the agent never becomes ready. The code-deploy runtime image also isn't guaranteed to ship
+Python for `LocalCodeAct`. The hosted build therefore turns CodeAct off:
 
 ```csharp
 await using ClawAgentBuild build = await ClawAgentFactory.CreateAsync(new ClawAgentFactoryOptions
@@ -82,17 +80,9 @@ await using ClawAgentBuild build = await ClawAgentFactory.CreateAsync(new ClawAg
     // ...
     EnableFileAccess = false,
     EnableShell = false,
-
-    // Hyperlight needs a hypervisor + FUSE the hosted container lacks; LocalCodeAct relies on the
-    // container as the sandbox. Override the interpreter with LOCAL_CODEACT_PYTHON if needed.
-    CodeActProvider = new LocalCodeActProvider(
-        Environment.GetEnvironmentVariable("LOCAL_CODEACT_PYTHON") ?? "python3"),
+    EnableCodeAct = false,
 });
 ```
-
-> **Security:** `LocalCodeAct` is not itself a sandbox — it executes model-generated Python in a child
-> process. Only deploy it to an externally sandboxed environment such as a Foundry hosted-agent
-> container. To turn CodeAct off entirely instead, set `EnableCodeAct = false`.
 
 ## Run locally
 
@@ -101,12 +91,28 @@ cd dotnet/BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Hosted
 dotnet run --urls http://localhost:8088
 ```
 
-On Windows set `LOCAL_CODEACT_PYTHON=python` first (the default `python3` may resolve to the Microsoft Store
-alias). Then call it with the Responses protocol:
+Then call it with the Responses protocol:
 
 ```bash
 curl -s http://localhost:8088/responses -H "Content-Type: application/json" -d '{"input": "What is the price of NVDA?"}'
 ```
+
+## Deploy to Foundry (code path, no image)
+
+[`scripts/deploy-code.ps1`](./scripts/deploy-code.ps1) publishes the app and uploads it as a zip, so no
+Dockerfile, container registry, or `AcrPull` role assignment is needed. It runs `dotnet publish`
+(`linux-x64`, framework-dependent) to `bin/code-deploy/publish`, zips the output flat, then creates the
+agent (or a new version of it) with `code_configuration` (`runtime: dotnet_10`, `bundled` dependencies,
+entry point `dotnet ClawAgent.Hosted.dll`) over the Foundry REST API and waits until the version is `active`.
+
+```powershell
+az login
+./scripts/deploy-code.ps1
+```
+
+It reads `FOUNDRY_PROJECT_ENDPOINT`, `AZURE_AI_MODEL_DEPLOYMENT_NAME`, `TOOLBOX_MCP_SERVER_URL` and
+`PURVIEW_CLIENT_APP_ID` from the environment or the repo-root `.env`; override with parameters
+(`-ProjectEndpoint`, `-AgentName`, `-SkipPublish`, ...). It needs the Foundry Project Manager role on the project.
 
 ## Deploy to Foundry (container path)
 

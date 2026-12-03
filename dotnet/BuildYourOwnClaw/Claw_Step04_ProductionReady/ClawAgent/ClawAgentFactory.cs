@@ -244,6 +244,7 @@ public static class ClawAgentFactory
             Name = options.AgentName,
             Description = options.AgentDescription,
             FileAccessStore = fileStore,
+            DisableFileMemory = !options.EnableFileMemory,
             DisableAgentSkillsProvider = true,
             BackgroundAgents = [researchAgent],
             OpenTelemetrySourceName = OpenTelemetrySourceName,

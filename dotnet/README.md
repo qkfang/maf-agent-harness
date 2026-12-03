@@ -58,7 +58,7 @@ Each part's lab guide is in [`docs/`](../docs), and every project has its own RE
 | Variable | Effect |
 | --- | --- |
 | `AZURE_TOKEN_CREDENTIALS=AzureCliCredential` | Makes `DefaultAzureCredential` use your `az login` session instead of a Visual Studio or azd account from another tenant. The provisioning script sets it |
-| `CODEACT_PROVIDER` | `hyperlight` (default) uses the Hyperlight micro-VM, which needs win-x64, linux-x64 or osx-arm64 and a hypervisor. If that isn't available, CodeAct is switched off with a message. `local` uses LocalCodeAct, which runs Python locally and asks for approval on each run. `none` turns CodeAct off |
+| `CODEACT_PROVIDER` | `hyperlight` (default) uses the Hyperlight micro-VM, which needs win-x64, linux-x64 or osx-arm64 and a hypervisor. If that isn't available, CodeAct falls back to LocalCodeAct with a message. `local` uses LocalCodeAct, which runs Python locally and asks for approval on each run. `none` turns CodeAct off |
 | `LOCAL_CODEACT_PYTHON` | The Python executable LocalCodeAct runs. The default is `python` on Windows and `python3` elsewhere |
 | `AF_DEMO_NONINTERACTIVE=1` | Never prompt for missing settings. Set it for CI and headless runs |
 

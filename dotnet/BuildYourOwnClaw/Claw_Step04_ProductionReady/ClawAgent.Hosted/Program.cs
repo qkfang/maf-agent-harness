@@ -1,4 +1,4 @@
-﻿// Copyright (c) Microsoft. All rights reserved.
+// Copyright (c) Microsoft. All rights reserved.
 
 // Hosts the claw as a Foundry Hosted Agent (Responses API).
 //
@@ -16,14 +16,10 @@
 // when hosted, supply an external AgentFileStore (for example, one backed by Azure Blob Storage) via
 // ClawAgentFactoryOptions.FileStore instead of using the container disk.
 //
-// CodeAct uses LocalCodeAct here, NOT the Hyperlight provider the local hosts use. Hyperlight runs
-// guest code in a VM-isolated micro-sandbox that needs a hypervisor (KVM) and FUSE — neither of which
-// an unprivileged Foundry hosted container exposes (attempting it fails at startup while configuring
-// `fuse`, so the app never reports ready). LocalCodeAct instead runs the generated Python in a child
-// process and relies on the hosted container itself as the isolation boundary, which is exactly the
-// pattern the canonical Hosted-LocalCodeAct sample uses. SECURITY: LocalCodeAct is not itself a
-// sandbox — only deploy it to an externally sandboxed environment such as a Foundry hosted-agent
-// container.
+// CodeAct is DISABLED on the hosted agent. The Hyperlight provider the local hosts use needs a
+// hypervisor (KVM) and FUSE, which an unprivileged Foundry hosted container does not expose (attempting
+// it fails at startup while configuring `fuse`, so the app never reports ready), and the code-deploy
+// runtime image is not guaranteed to ship Python for LocalCodeAct.
 
 using Azure.Core;
 using Azure.Identity;
@@ -31,7 +27,6 @@ using ClawAgent;
 using DotNetEnv;
 using Hosted_Shared_Contributor_Setup;
 using Microsoft.Agents.AI.Foundry.Hosting;
-using Microsoft.Agents.AI.LocalCodeAct;
 
 Env.TraversePath().Load();
 
@@ -42,7 +37,6 @@ builder.Services.AddSingleton<IHttpContextAccessor>(httpContextAccessor);
 var projectEndpoint = Environment.GetEnvironmentVariable("FOUNDRY_PROJECT_ENDPOINT")
     ?? throw new InvalidOperationException("FOUNDRY_PROJECT_ENDPOINT is not set.");
 var deploymentName = Environment.GetEnvironmentVariable("AZURE_AI_MODEL_DEPLOYMENT_NAME") ?? "gpt-5.4";
-var pythonExecutable = Environment.GetEnvironmentVariable("LOCAL_CODEACT_PYTHON") ?? "python3";
 var purviewClientAppId = Environment.GetEnvironmentVariable("PURVIEW_CLIENT_APP_ID");
 
 // WARNING: DefaultAzureCredential is convenient for development but requires careful consideration in
@@ -58,7 +52,7 @@ await using ClawAgentBuild build = await ClawAgentFactory.CreateAsync(new ClawAg
     ProjectEndpoint = projectEndpoint,
     DeploymentName = deploymentName,
     Credential = credential,
-    AgentDescription = "A production-ready personal finance claw with skills, CodeAct, background agents, telemetry, and optional Purview governance.",
+    AgentDescription = "A production-ready personal finance claw with skills, background agents, telemetry, and optional Purview governance.",
     PurviewCredential = string.IsNullOrWhiteSpace(purviewClientAppId) ? null : credential,
     FoundryCallIdProvider = () =>
     {
@@ -70,15 +64,17 @@ await using ClawAgentBuild build = await ClawAgentFactory.CreateAsync(new ClawAg
     EnableFileAccess = false,
     EnableShell = false,
 
-    // Use LocalCodeAct instead of the default Hyperlight provider: the hosted container has no
-    // hypervisor/FUSE for Hyperlight, and acts as the sandbox for the child Python process itself.
-    CodeActProvider = new LocalCodeActProvider(pythonExecutable),
+    // The hosted container has no hypervisor/FUSE for the default Hyperlight CodeAct provider.
+    EnableCodeAct = false,
+
+    // The app directory is read-only in the hosted container; file memory would crash startup.
+    EnableFileMemory = false,
 
     Log = Console.WriteLine,
 });
 
 // AddFoundryResponses wires up the Responses API host for the agent and auto-applies OpenTelemetry.
-builder.Services.AddFoundryResponses(build.Agent);
+builder.AddFoundryResponses(build.Agent);
 
 var app = builder.Build();
 

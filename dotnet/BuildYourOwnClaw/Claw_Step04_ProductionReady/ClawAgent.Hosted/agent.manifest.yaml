@@ -5,7 +5,7 @@ displayName: "Personal Finance Claw"
 description: >
   A production-ready personal finance claw hosted as a Foundry Hosted Agent with
   Agent Framework harness capabilities, observability, optional Purview governance,
-  local finance skills, CodeAct, and background agents.
+  local finance skills, and background agents.
 
 metadata:
   tags:

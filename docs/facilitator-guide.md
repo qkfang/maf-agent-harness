@@ -179,7 +179,7 @@ Point out:
 | Web search returns nothing | Move on: it's a service-side tool. Show the pre-flight output, which checks web search. |
 | Foundry memory doesn't recall the fact | Foundry processes memory in the background, one update after another, so after several quick turns a new fact can take a minute or two to land. Wait 30 s and ask again in a new session. As a fallback, show the file memory folder (`agent-file-memory/<session-id>/`). |
 | The agent proposes an odd shell command | **Deny** it. The agent adapts, which makes a good teaching moment for approvals. |
-| .NET prints `CodeAct disabled: Hyperlight isn't available` | Expected on Windows on Arm. Set `CODEACT_PROVIDER=local`, or show CodeAct in Python. |
+| .NET prints `Hyperlight isn't available ... falling back to LocalCodeAct` | Expected on Windows on Arm. CodeAct runs locally with approval per run; or show CodeAct in Python. |
 | The France question already declines in Part 3 | The tightened skill is still published. Publish `blog-original` again (see the 30-minute checklist) or just explain the before and after. |
 | Port 8088 in use | Stop the other host, or use `--urls http://localhost:8089` (.NET). |
 | A demo fails outright | Run the matching pre-flight. It drives the same scenario headlessly and prints each check. |

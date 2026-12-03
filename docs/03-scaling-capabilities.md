@@ -128,9 +128,9 @@ var codeAct = new HyperlightCodeActProvider(
 ```
 
 Hyperlight ships its Python guest for **win-x64, linux-x64 and osx-arm64** and needs a hypervisor (on Windows enable
-*Windows Hypervisor Platform*). The workshop's `CodeActSetup.cs` falls back gracefully elsewhere (e.g. Windows on Arm):
-CodeAct is switched off with a message, or set `CODEACT_PROVIDER=local` to use **LocalCodeAct** — it runs the
-generated Python in a local child process (*not* a sandbox), so every `execute_code` call asks for approval.
+*Windows Hypervisor Platform*). The workshop's `CodeActSetup.cs` falls back automatically elsewhere (e.g. Windows on
+Arm) to **LocalCodeAct** — it runs the generated Python in a local child process (*not* a sandbox), so every
+`execute_code` call asks for approval. Set `CODEACT_PROVIDER=local` to choose it explicitly, or `none` to turn CodeAct off.
 
 ## Background agents — fan out
 
