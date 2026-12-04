@@ -8,6 +8,7 @@ Post 4 restructures the Step 03 claw into a shared agent library plus three thin
 - [`ClawAgent.Console`](./ClawAgent.Console/README.md) — local interactive console host with console and OTLP OpenTelemetry exporters.
 - [`ClawAgent.Hosted`](./ClawAgent.Hosted/README.md) — ASP.NET Responses host for Foundry Hosted Agent deployment. Observability is wired automatically by the hosting runtime; file access and shell are disabled on the container.
 - [`ClawAgent.Evals`](./ClawAgent.Evals/README.md) — local finance checks and optional Foundry quality evals.
+- [`ClawAgent.HostedGHCP`](./ClawAgent.HostedGHCP/README.md) — no-code sibling of `ClawAgent.Hosted`: the same persona deployed as a Foundry Managed Harness Agent (`kind: prompt` + the GitHub Copilot harness), declared entirely in `azure.yaml` and deployed with `azd`. Gets filesystem/shell tools and a Foundry Skill instead of the Agent Framework harness.
 
 ## Common configuration
 

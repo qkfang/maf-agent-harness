@@ -1,0 +1,82 @@
+{
+    "conversationId": "resp_018e71fc57a12ed3006b11da10456087d19a06508f5e99d904",
+    "stateBag": {
+        "toolApprovalState": {
+            "rules": [],
+            "collectedApprovalResponses": [],
+            "queuedApprovalRequests": [],
+            "surfacedApprovalRequests": {}
+        },
+        "FileMemoryProvider": {
+            "workingFolder": "20261203_210659_8956233a-5597-4d67-ae1f-a509c5d56964"
+        },
+        "InMemoryChatHistoryProvider": {
+            "messages": [
+                {
+                    "role": "user",
+                    "contents": [
+                        {
+                            "$type": "text",
+                            "text": "msft stock price"
+                        }
+                    ]
+                },
+                {
+                    "role": "user",
+                    "contents": [
+                        {
+                            "$type": "text",
+                            "text": "### Current todo list\n- none yet"
+                        }
+                    ],
+                    "additionalProperties": {
+                        "_attribution": {
+                            "sourceType": {
+                                "value": "AIContextProvider"
+                            },
+                            "sourceId": "Microsoft.Agents.AI.TodoProvider"
+                        }
+                    }
+                },
+                {
+                    "createdAt": "2026-12-03T21:07:04\u002B00:00",
+                    "role": "assistant",
+                    "contents": [
+                        {
+                            "$type": "reasoning",
+                            "text": "",
+                            "protectedData": "gAAAAABrEdn8_rhDTlAjsQJxZfRMVoX5YiGeHpa3Q_fZpDOt8ZBjWTv8-gH8C8tkSn10i2LA3QTI6jfcLTCMlzZ79L2bl46ej-GkJgdBC2GMcPjlSmicBiBQdtCv89VZS2yabgyoqsaIgtdAWSshIvxXh76bPuukl9vhKBSxtB9GNBsIu5aoJQsl0NBy2NEWXfxMPU52RHmA_uXVAZ3SHRo65bYzA3RDWiLWRNCnT0AoR_v5XKO0R1aQ7v8xqHlzZcnk7yM_e2H0pfs8v1O8VWOF6m5h9K9DRIEhniwWAU3pZ-TuHbPl1ImVlfG84CUvNLJ5Cr_Q_x7PFKZIhL7aSVMoPcCucXuR-TtcqWfaLNKRyXy81Ft_9g64bZ7tgkcPoyPNsDJ4iHSp-bSjbM-ubEFdbvoE4Ybg33Bb8yKh5JvKrMB-9GE_ThfsPrl0jnFg0EplPbow7AW_LlP5eHNdB16lk9xEmuN5A9mr1c6Jqqrh23sd1pgHoQu49ywVjRZIhMNY5NpK8-Dyu7Hg-2qS03xACCeE7wdpD6byCXC23ggHkngjG19ygfyr0nYTKUN-t385XqkhrMGUQtDnTkKXPrGxIRwoGm25V2VFa9AgNDOG1H4A43lAE6dmJBtMJ5tgsyvlhcu84t4gjQh4jSZh050_X-XBhyGMqj3gMPpmTHjWol0MmsdtOyedKnFYhL5VwyFlh5B3Hua02YtfmcRDmZwx2-i8Wu4LoNTY1vjpc62rAuUS-ltjkZdIXZ1057e_2-QAEsC_kIfg6NnUwlDepbMZtdY_Mxx8bT9Lg1YhmZ4tHDnQj42xr_-wY9mBitwofll_bDUM0vhQWaui4YOgcytu6pPynqeifnKaeZQLdLTxsRYVdZ0OaeN69ID4rQsKpzxwZ_OeGJjZ2xBwZSOTwS8Scz6R4FCX64RXTXz4xMJbzJcDQIARcHYMz3wGfkrfdWDoduF1siCrKkUV__t2tUvapVNztKjMYyWxd_b6jbgu2JO846NB3rAxFEyucSnY3EOy_U-Xqg5BN_lmrkKGQLSrPR2wZOdnVCw8D7IrjuLnMLpOMf8oP3TPfPuykYdHHhpsMdJ5naSpNJnfh2pdmHW-fJgILzbO_DY1KhMOpuDBVjwP8c_dwqXMHtxYIwUqgPhV1t3rS-gaeGfyGXHWo0lSbT41kSIX0Vu1WWU1unRAoOGtUD33gaarc59GmhycLu5ayulB-fUPU0OxQjCNykD4AlNzhwTT2mtcqxDlXOn4HYDJFTN6qBERPn6Pm-zLm_DMbohWIAzShNoI01wD562Etb7dyi4ZPa5KDiiRHdjn8RyyOx0YCxkZXKyq-pMxa7Ij7cajyti7JE5WY8K2RQVo5DVC7CDWAojUwKPbE603Z6zaG6v4Ifts8yy6EsCz_Be8nlHP739qeX_MGCadyGzNeOj14mBfjQeaxteg6a8Rs6qb4xPTvdKegNO3c2p6XRjKApjBoQfX8yJWSCL8jZT6ulnB03iKpALeafv_dUujDTpNfnHoDoSOGAjw-sqyYa3J1rqUCqb1cXBFjUYx-Mqp7-jFRCSbFBBwkoh0S4eJM-iM3tbNh3D22qODHyGF9I9pv_NiPGP8mV_TAo4LTWeyayIp65q1Hxu2SxwEqPesC2E-Vt7LNiXgm9s82iK2OtH2TwLKvmiNfGAXmvHgWH4nvR8bTAvQm4bC2QRgu-aY9EGyNfgtrrqD6XerHwvv35L7nGabxfpSnvaCsyp8gqk5KoInWeDvYCka25RzqwKvGFOfSO6y8mPcxL4-WZNGpQn2FnADHvbnUsgbDMxY3jieEMCsoiNwZDb9um_ma794s0xy00y1GkLt-maopjoJQVaRWebIWIeSwsmhiWBTWND6pOMstqrKzRWzqcW6GKn6EL2mVzlGPNMgZ3KjElf981fAEM0nJrt5mMfK9tob5NlmitloE9WgSxNru9S3bBAgSMuZecdTH5D4NVeTMt5aMGCzeeh0p1rDICAh35geZN3s18RJ0Elsj0BLjOpgRu9Z-EZ3cv6jYfhprDu5Kky3utnsy6NL0LhPszZOVmDuf4JJKfM71OlvD9fEBvvKJsM0gkmsFCGArqI1S5es8_NxgW_CI_YmmoDSutmOkbxDYyFfwHm3J1DlT2HUPp7bbdXy_vNLwU7GlvVsc9KOhVpm2xdICX3PQZ8Ji4KOqdFwjxVZW6sndLVJ0FRBXXT-2GlWBFLyOueQqI8DNi9ZGJziFnFpVtbtxqLeIfwDGSr9GkG_U3sYEuxFol-C3q_U1Ipm-neSiIyd-dJM1Gd9qsZWDTsBG8O5D05EUpwInw1eMw2dFtOVYwKNsU2S-tYpbf65tRqbAd5HHGRQ0P7rcjg1s4-g-zON4Lr2_UUeTm3cDqIq5cOSIMUYbS3v9XP-e1tXF0Jn2id-9iZ_Oi4rzfe4C2bByBXIo23cCoffIdbcuYBox3Sj1IMvfu6pbbcDYrk60J4UuK1dECNaqhNM8nGXKHiHvg5qYVcyYhyYrQJfojPixwg59z8MISj4m8O_p-vmq4BWJ_GBClIcagFK-GmMDtne6X1UPsqRyOoi2Am9wqBw8BsXTD72nP3BnXdYdik3RXds6UkgZeZIzIuBo_bC1qhcPKkRbH6XqkQlu5tBl2tgpIBxOczuMXqWpEv04Wtgwu4S46asvFFqeAURF5nR8mQzAZCHrMiACIrT6_Jmmv-Rbay9sz6HGlQVE5nMgAnW3XGsc7GRpatpbLsPzrD7p4ZWomDxsSWdgm6hg63rw4AVMSlmdFVoy9WSXbgq5gee9VR-8fYBRQBpHZB_14DsELqCfn5H7wApdVtHKsN3z9J0j-ZXKO_Kk7lwJnl1Uw_tx2eK4Nia8nBGSrRhgcJGkYmmEUlSFPO9-RGtvhCUA4uG-nKa9KKu3-uFkr6WtAQkLoZl-izF8fckq3nMu0AOUSCOBn3Rg_oVHY6o3olgnvkFHhpKxOyGj6GNHXCwkAnV5p4BWl0jbtqlkrHQwT4-0oBDbqqip12b_o0c50eUNlvCqS9FAqzVeyxbnSdh_pTD-4HQ_yPbRDMXe5Vi-CeyIwfmTHjA17TtEBakwO5JdKh344eIl4wnu0qQ9mrxuggusNoOnJgeLOBGnpv-B2ZNe8T2Jeqx276DHb7MSjJBcDiFZmjOzCsHJbBOaL0F0fJnDXhjVmjAu2U6yotHsxY9rKk43or4_MLgD6Acg-iKgFRzvMRLdMbkOrtiAwwRDmLekSuVCrby0PUM2hRORn6s3FJbhHXck6eucSZTET8q8AAjHXRsn2MWtmHQk7PrR0KCuB7aZ0cj37dPaRvP-BKIvM7R5ZiWNCqq2EEVUh89LkZROtEPrNn0gpyDc3KCuygQ4OfBz1jHxPH4EgphKmpS_OmFkrVHa5te45byKiMb301ciMcKsVbXvzKtCdGqfL1kjbyTJxOrfmxLegufRRz7LOUt2R-0g1GXNeqe6RNMN2IDXnNIKcM5UdPpTFmJnD4LtOYvVT2hMeo_ahvTGN8Na4T4771IyB6P0OWWfm_evQY-uOQDm6bHZ8wMxgnnSY8s_YEoSG0rO7zp0Oaj6D_4LKYmxaS-TLybY04eGXrLUBPUIy52--r-m8cCcx7vWcWE-MJ5elek2aLnL2qpNCif97jc6Qrt9lg2REwniiGxkLFg1sP3gpQwRWxz2mUfvgdXGQFTPZMEPBE5pbCV3Stx0t7BwlGyIiJib6F_lXO-oy8TXhD9SF4oUn9cgOHnP7rxvXN_Qe1JoeXIcCoNaWWf4Ad-zUucRAPKh0pQslfWjbWZ7zokVLo7L8jokhU1yQ580QBHORXB8zUXggtJ_urejWDPS0GfYt1BAKPsAwv8mHwsVXuYottspMaKDZ9d5a9JOxmOC9zercA=",
+                            "additionalProperties": {
+                                "reasoningItemId": "rs_018e71fc57a12ed3006b11d9fa4e5887d19563b55d08a36760"
+                            }
+                        },
+                        {
+                            "$type": "text",
+                            "text": "{\u0022type\u0022:\u0022Approval\u0022,\u0022questions\u0022:[{\u0022message\u0022:\u0022Plan: I\u2019ll look up the latest available illustrative/delayed MSFT stock price using the stock price tool, then report it with a brief note that prices can be delayed and this is informational only. Please approve switching to execute mode to run the lookup.\u0022,\u0022choices\u0022:null}]}"
+                        }
+                    ],
+                    "messageId": "msg_018e71fc57a12ed3006b11d9fcbdf087d18e5a80a2ff5e7c31"
+                },
+                {
+                    "createdAt": "2026-12-03T21:07:04\u002B00:00",
+                    "role": "assistant",
+                    "contents": [
+                        {
+                            "$type": "text",
+                            "text": "{\u0022type\u0022:\u0022Approval\u0022,\u0022questions\u0022:[{\u0022message\u0022:\u0022Plan: I\u2019ll look up the latest available illustrative/delayed MSFT stock price using the stock price tool, then report it with a brief note that prices can be delayed and this is informational only. Please approve switching to execute mode to run the lookup.\u0022,\u0022choices\u0022:null}]}"
+                        }
+                    ],
+                    "messageId": "msg_018e71fc57a12ed3006b11d9fdb55c87d1824d762ea8077d21"
+                }
+            ]
+        },
+        "TodoProvider": {
+            "items": [],
+            "nextId": 1
+        },
+        "AgentModeProvider": {
+            "currentMode": "execute"
+        },
+        "MessageInjectingChatClient.PendingInjectedMessages": []
+    }
+}

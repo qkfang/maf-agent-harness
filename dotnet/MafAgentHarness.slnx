@@ -9,6 +9,7 @@
     <Project Path="BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Console/ClawAgent.Console.csproj" />
     <Project Path="BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Evals/ClawAgent.Evals.csproj" />
     <Project Path="BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.Hosted/ClawAgent.Hosted.csproj" />
+    <Project Path="BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.HostedGHCP/ClawAgent.HostedGHCP.csproj" />
     <Project Path="BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent/ClawAgent.csproj" />
   </Folder>
   <Project Path="ConsoleReactiveComponents/ConsoleReactiveComponents.csproj" />

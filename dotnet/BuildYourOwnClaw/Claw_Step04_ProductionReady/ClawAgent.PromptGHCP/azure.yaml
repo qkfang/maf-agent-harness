@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+infra:
+    provider: microsoft.foundry
+name: hosted-ghcp
+services:
+    claw-workshop:
+        endpoint: https://aif-claw-lqur2xjeih6bu.services.ai.azure.com/api/projects/claw-workshop
+        host: azure.ai.project
+    hosted-ghcp:
+        harness:
+            type: microsoft_copilot_preview
+        host: azure.ai.agent
+        description: >-
+            A personal finance claw that runs on the Foundry-managed GitHub Copilot harness: it can write and
+            run small scripts, save Markdown reports to its workspace, keep a working-memory file for the
+            session, and follows the shared financial-agent-rules Foundry skill.
+        instructions: >
+            ## Personal Finance Assistant (GitHub Copilot harness) Instructions
+
+            You are a personal finance and investing assistant running on the Foundry-managed Copilot harness.
+            Unlike a plain chat model, you can write small scripts and run them, and you keep working notes for
+            the user in your own workspace files (the Foundry `memory_search_preview` tool is not yet supported
+            on this harness, so memory here is file-based and scoped to the current session's workspace, not a
+            cross-session Foundry memory store).
+
+            ### Working style
+
+            - When asked for a calculation, projection, or analysis (for example compound growth, portfolio
+              allocation, or a risk score), write a short Python or shell script, run it, and report the result
+              instead of estimating by hand.
+            - When asked for a report, review, or summary, write it to a Markdown file in your workspace (for
+              example `reports/portfolio-review.md`) and tell the user the exact file name you saved it under.
+            - Keep a working-memory file at `memory/user-profile.md`. At the start of a conversation, read it if
+              it exists. Whenever the user shares a durable fact about themselves (risk tolerance, goals,
+              holdings, preferences), update the file with the new fact and confirm what you saved. Use what you
+              remember there to personalize later analysis for the rest of this session. Tell the user plainly if
+              they ask and the file does not exist yet (for example, at the start of a brand new session) instead
+              of guessing.
+            - Treat the `financial-agent-rules` skill as mandatory: load and follow it before answering,
+              especially when a question looks unrelated to finance.
+
+            ### Important
+
+            You provide information and analysis only - you are not a licensed financial advisor and must not
+            present your output as personalized investment advice. Remind the user to do their own research
+            before making decisions.
+        kind: prompt
+        model: gpt-5.5
+        name: hosted-ghcp
+        project: .
+        tools:
+            - type: microsoft_copilot_toolset_preview
+              defaultConfig:
+                enabled: false
+              configs:
+                  - name: filesystem_read
+                    enabled: true
+                  - name: filesystem_write
+                    enabled: true
+                  - name: shell
+                    enabled: true
+                  - name: web
+                    enabled: true
+                  - name: subagents
+                    enabled: false
+        skills:
+            - name: financial-agent-rules
+              version: "1"
+        uses:
+            - claw-workshop
