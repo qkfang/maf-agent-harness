@@ -2,12 +2,12 @@
 
 infra:
     provider: microsoft.foundry
-name: hosted-ghcp
+name: claw-prompt-ghcp
 services:
     claw-workshop:
         endpoint: https://aif-claw-lqur2xjeih6bu.services.ai.azure.com/api/projects/claw-workshop
         host: azure.ai.project
-    hosted-ghcp:
+    claw-prompt-ghcp:
         harness:
             type: microsoft_copilot_preview
         host: azure.ai.agent
@@ -47,7 +47,7 @@ services:
             before making decisions.
         kind: prompt
         model: gpt-5.5
-        name: hosted-ghcp
+        name: claw-prompt-ghcp
         project: .
         tools:
             - type: microsoft_copilot_toolset_preview

@@ -10,10 +10,10 @@
 #   dotnet publish -c Release -f net10.0 -r linux-x64 --self-contained false -o out
 #
 #   # 2. Then build the image from the pre-published output:
-#   docker build -t hosted-ghcp .
+#   docker build -t claw-hosted-ghcp .
 #
 #   # 3. (Optional) run it locally:
-#   docker run --rm -p 8088:8088 --env-file .env hosted-ghcp
+#   docker run --rm -p 8088:8088 --env-file .env claw-hosted-ghcp
 #
 # `azd deploy` performs step 2 for you (building remotely in Azure Container Registry) — but you must
 # still run step 1 (publish to ./out) first. See README.md; the code-deploy path (no image) is simpler

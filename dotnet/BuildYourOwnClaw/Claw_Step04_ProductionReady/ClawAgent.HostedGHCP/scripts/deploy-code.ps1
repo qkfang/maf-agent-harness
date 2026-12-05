@@ -17,12 +17,12 @@
     ./scripts/deploy-code.ps1
 
 .EXAMPLE
-    ./scripts/deploy-code.ps1 -AgentName hosted-ghcp -SkipPublish
+    ./scripts/deploy-code.ps1 -AgentName claw-hosted-ghcp -SkipPublish
 #>
 [CmdletBinding()]
 param(
     [string]$ProjectEndpoint = $env:FOUNDRY_PROJECT_ENDPOINT,
-    [string]$AgentName = 'hosted-ghcp',
+    [string]$AgentName = 'claw-hosted-ghcp',
     [string]$ModelDeploymentName = $env:AZURE_AI_MODEL_DEPLOYMENT_NAME,
     [string]$Cpu = '1',
     [string]$Memory = '2Gi',

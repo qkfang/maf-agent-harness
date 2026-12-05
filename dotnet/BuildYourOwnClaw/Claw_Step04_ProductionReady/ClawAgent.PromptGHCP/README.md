@@ -1,13 +1,16 @@
-# ClawAgent.HostedGHCP
+# ClawAgent.PromptGHCP
 
 A sibling of [`ClawAgent.Hosted`](../ClawAgent.Hosted/README.md) that answers a different question: instead of
 hosting the claw's own C# Agent Framework harness in a container, this folder deploys the **same
 personal-finance-claw persona** onto Microsoft Foundry's **managed GitHub Copilot harness** - a Foundry-run
-Prompt Agent (`kind: prompt`) that can write small scripts, run them, read/write files in its own hosted
-workspace, and load a centrally managed Foundry Skill. There is no C# project here: the whole agent is declared
-in [`azure.yaml`](./azure.yaml) and deployed with `azd`.
+Prompt Agent (`kind: prompt`), deployed to the `claw-workshop` Foundry project as agent **`claw-prompt-ghcp`**,
+that can write small scripts, run them, read/write files in its own hosted workspace, and load a centrally
+managed Foundry Skill. There is no C# project here: the whole agent is declared in
+[`azure.yaml`](./azure.yaml) and deployed with `azd`. It is distinct from its sibling
+[`ClawAgent.HostedGHCP`](../ClawAgent.HostedGHCP/README.md) (agent name `claw-hosted-ghcp`), which runs the same
+Copilot SDK coding-agent runtime as a `kind: hosted` container instead.
 
-| | `ClawAgent.Hosted` | `ClawAgent.HostedGHCP` |
+| | `ClawAgent.Hosted` | `ClawAgent.PromptGHCP` |
 |---|---|---|
 | Agent kind | `hosted` (your own container/code) | `prompt` + Copilot harness (`harness.type: microsoft_copilot_preview`) |
 | Runtime | Your C# code (`Program.cs`, `ClawAgentFactory`) | Fully managed by Foundry - no code to ship |
@@ -51,11 +54,11 @@ ordinary prompt agent) to get real cross-session recall.
 ## Deploy
 
 ```powershell
-cd dotnet/BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.HostedGHCP
+cd dotnet/BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.PromptGHCP
 $env:AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS = "true"   # Managed Harness Agents are an azd preview feature
 $env:AZURE_DEV_USER_AGENT = "microsoft_foundry_skill"
 azd ai agent doctor   # sanity-check the definition and environment
-azd deploy hosted-ghcp --no-prompt
+azd deploy claw-prompt-ghcp --no-prompt
 ```
 
 Both environment variables are process-local flags for azd, not secrets - set them inline in your shell, never

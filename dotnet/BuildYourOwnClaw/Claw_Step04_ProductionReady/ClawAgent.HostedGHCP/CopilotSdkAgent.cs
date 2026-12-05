@@ -28,6 +28,7 @@ internal sealed class CopilotSdkAgent : AIAgent
     private readonly string _providerBaseUrl;
     private readonly TokenCredential _credential;
     private readonly string _workspaceDirectory;
+    private readonly string _skillsDirectory;
     private readonly string _agentName;
     private readonly string _agentDescription;
     private readonly Func<ProviderTokenArgs, Task<string>> _bearerTokenProvider;
@@ -47,6 +48,7 @@ internal sealed class CopilotSdkAgent : AIAgent
         string projectEndpoint,
         TokenCredential credential,
         string workspaceDirectory,
+        string skillsDirectory,
         string agentName,
         string agentDescription)
     {
@@ -56,6 +58,7 @@ internal sealed class CopilotSdkAgent : AIAgent
         this._providerBaseUrl = $"{projectEndpoint.TrimEnd('/')}/openai/v1/";
         this._credential = credential;
         this._workspaceDirectory = workspaceDirectory;
+        this._skillsDirectory = skillsDirectory;
         this._agentName = agentName;
         this._agentDescription = agentDescription;
 
@@ -90,6 +93,7 @@ internal sealed class CopilotSdkAgent : AIAgent
                 GitHub = new SessionGitHubOptions { Capi = new CapiSessionOptions { Enabled = false } },
                 Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll },
                 Inference = this.BuildInferenceOptions(),
+                Skills = new SessionSkillOptions { Directories = [this._skillsDirectory] },
                 Events = new SessionEventOptions { Streaming = true },
             },
             cancellationToken).ConfigureAwait(false);
@@ -126,6 +130,7 @@ internal sealed class CopilotSdkAgent : AIAgent
                     GitHub = new SessionGitHubOptions { Capi = new CapiSessionOptions { Enabled = false } },
                     Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll },
                     Inference = this.BuildInferenceOptions(),
+                    Skills = new SessionSkillOptions { Directories = [this._skillsDirectory] },
                     Events = new SessionEventOptions { Streaming = true },
                 },
                 cancellationToken).ConfigureAwait(false);

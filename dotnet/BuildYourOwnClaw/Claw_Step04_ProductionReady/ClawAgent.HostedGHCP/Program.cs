@@ -28,12 +28,19 @@ string projectEndpoint = Environment.GetEnvironmentVariable("FOUNDRY_PROJECT_END
     ?? throw new InvalidOperationException("FOUNDRY_PROJECT_ENDPOINT is not set.");
 string model = Environment.GetEnvironmentVariable("AZURE_AI_MODEL_DEPLOYMENT_NAME") ?? "gpt-5.5";
 
+// The hosted container's app directory (AppContext.BaseDirectory) is read-only - writing there crashes
+// startup with "Read-only file system". Default to the OS temp directory instead, which is writable in
+// both the hosted container and local dev.
 string dataRoot = Environment.GetEnvironmentVariable("COPILOT_DATA_DIR")
-    ?? Path.Combine(AppContext.BaseDirectory, ".copilot-data");
+    ?? Path.Combine(Path.GetTempPath(), "claw-hosted-ghcp", ".copilot-data");
 string workspaceDirectory = Environment.GetEnvironmentVariable("COPILOT_WORKSPACE_DIR")
-    ?? Path.Combine(AppContext.BaseDirectory, "workspace");
+    ?? Path.Combine(Path.GetTempPath(), "claw-hosted-ghcp", "workspace");
 Directory.CreateDirectory(dataRoot);
 Directory.CreateDirectory(workspaceDirectory);
+
+// Bundled read-only local Copilot SDK skill (published alongside the app - see the .csproj).
+string skillsDirectory = Environment.GetEnvironmentVariable("COPILOT_SKILLS_DIR")
+    ?? Path.Combine(AppContext.BaseDirectory, "skills");
 
 // DefaultAzureCredential works for both local `dotnet run` (via `az login`) and the hosted container
 // (falls back to the project's managed identity) - see ClawAgent.Hosted's Program.cs for the same choice.
@@ -59,7 +66,8 @@ var agent = new CopilotSdkAgent(
     projectEndpoint,
     credential,
     workspaceDirectory,
-    agentName: "hosted-ghcp",
+    skillsDirectory,
+    agentName: "claw-hosted-ghcp",
     agentDescription: "A Foundry hosted agent whose brain is the Microsoft/GitHub Copilot SDK coding-agent "
         + "runtime: it writes small scripts and runs them, and saves Markdown reports to its session workspace.");
 

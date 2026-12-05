@@ -15,4 +15,9 @@
     <PackageReference Include="Microsoft.Copilot.SDK" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Bundled local Copilot SDK skill (see CopilotSdkAgent's SessionSkillOptions.Directories). -->
+    <None Include="skills\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

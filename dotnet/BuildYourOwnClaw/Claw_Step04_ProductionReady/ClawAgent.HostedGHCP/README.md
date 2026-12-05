@@ -1,91 +1,89 @@
 # ClawAgent.HostedGHCP
 
-A sibling of [`ClawAgent.Hosted`](../ClawAgent.Hosted/README.md) that answers a different question: instead of
-hosting the claw's own C# Agent Framework harness in a container, this folder deploys the **same
-personal-finance-claw persona** onto Microsoft Foundry's **managed GitHub Copilot harness** - a Foundry-run
-Prompt Agent (`kind: prompt`) that can write small scripts, run them, read/write files in its own hosted
-workspace, and load a centrally managed Foundry Skill. There is no C# project here: the whole agent is declared
-in [`azure.yaml`](./azure.yaml) and deployed with `azd`.
+A sibling of [`ClawAgent.Hosted`](../ClawAgent.Hosted/README.md): both are Foundry **Hosted Agents**
+(`kind: hosted`, your own container/code, deployed with the Responses protocol). The difference is the
+"brain" behind the Responses endpoint:
 
 | | `ClawAgent.Hosted` | `ClawAgent.HostedGHCP` |
 |---|---|---|
-| Agent kind | `hosted` (your own container/code) | `prompt` + Copilot harness (`harness.type: microsoft_copilot_preview`) |
-| Runtime | Your C# code (`Program.cs`, `ClawAgentFactory`) | Fully managed by Foundry - no code to ship |
-| Tools | Hand-wired Agent Framework tools, file/shell/CodeAct all disabled for safety | Foundry's built-in Copilot toolset: `filesystem_read`, `filesystem_write`, `shell`, `web` |
-| Skills | Loaded via a Foundry Toolbox MCP endpoint (`TOOLBOX_MCP_SERVER_URL`) | Attached directly as a versioned Foundry Skill (`skills:` in `azure.yaml`) |
-| Deploy | `scripts/deploy-code.ps1` (code zip) or `azd` container deploy | `azd deploy` (declarative, no packaging) |
+| Brain | Microsoft Agent Framework harness (`Microsoft.Agents.AI.Foundry`) | **Microsoft/GitHub Copilot SDK** coding-agent runtime (`Microsoft.Copilot.SDK`) - the same engine behind the `copilot` CLI |
+| Code/file/shell tools | Hand-wired Agent Framework tools; disabled on the hosted container for safety | Native to Copilot's coding-agent mode - no custom tool wiring |
+| Model backend | This project's Foundry model deployment via the Agent Framework's own OpenAI client | This project's Foundry model deployment via Copilot SDK **BYOK** (bring-your-own-key, Entra ID bearer token) |
+| Skills | Loaded via a Foundry Toolbox MCP endpoint (`TOOLBOX_MCP_SERVER_URL`) | A local `SKILL.md` bundled with the app (`skills/financial-agent-rules`), loaded via the Copilot SDK's own skill-directory mechanism |
 
-This folder started as a literal copy of `ClawAgent.Hosted`; the C#/Docker-specific files (`Program.cs`,
-`*.csproj`, `Dockerfile`, `ContributorSetup/`, `scripts/`, `agent.yaml`, `agent.manifest.yaml`) were removed
-because a Managed Harness Agent needs none of them - see [create-managed-harness
-guidance](https://aka.ms/azd-ai-agent-docs).
+> Also see [`ClawAgent.PromptGHCP`](../ClawAgent.PromptGHCP/README.md): the same Copilot-harness idea but as a
+> Foundry **Managed Harness Prompt Agent** (`kind: prompt`, no container, deployed as `claw-prompt-ghcp`) -
+> useful for comparing "Copilot SDK inside your own Hosted Agent" against "Foundry's managed Copilot harness".
 
-## What's configured in `azure.yaml`
+`Program.cs` builds a `CopilotClient` and wraps it in `CopilotSdkAgent` - a thin `Microsoft.Agents.AI.AIAgent`
+adapter - so it plugs into the *exact same* `builder.AddFoundryResponses(agent)` / `app.MapFoundryResponses()`
+hosting pipeline as `ClawAgent.Hosted`, even though nothing else about the implementation is shared.
 
-- **Copilot toolset** (`microsoft_copilot_toolset_preview`): `filesystem_read`, `filesystem_write`, and `shell`
-  are enabled, so the agent can write a Python/shell script to its workspace and execute it - this is the
-  "write code and run it" capability. `web` is on for light research; `subagents` is off to keep the surface
-  area small.
-- **Foundry Skill**: `financial-agent-rules` (version `1`) - the same skill `ClawAgent.Hosted` loads via a
-  Toolbox, here pinned directly in `skills:`. It makes the agent politely refuse anything unrelated to
-  finance/portfolios/confirmations.
-- **Working memory**: the agent's instructions tell it to keep `memory/user-profile.md` in its own workspace
-  and read/update it as the user shares durable facts (risk tolerance, goals, holdings).
+## How the Copilot SDK is wired up (`CopilotSdkAgent.cs`)
 
-### Known limitation: Foundry's native memory tool isn't supported here yet
+- **Mode**: `CopilotClientMode.CodingAgent` - gives the model native file read/write and shell tools in its
+  own session workspace, no custom tool code required.
+- **Model/auth (BYOK)**: `SessionInferenceOptions` with a single `NamedProviderConfig` (`type: "openai"`,
+  `baseUrl: "{FOUNDRY_PROJECT_ENDPOINT}/openai/v1/"`, `wireApi: "responses"`) and a `BearerTokenProvider`
+  callback that fetches a fresh Entra ID token (`DefaultAzureCredential`, scope `https://ai.azure.com/.default`)
+  per request. `GitHub.Capi.Enabled = false` turns off GitHub's own inference path entirely, so **no GitHub
+  Copilot subscription or token is needed** - everything runs against this project's own `gpt-5.5` deployment.
+- **Skill**: `SessionSkillOptions.Directories` points at the bundled `skills/` folder (published alongside the
+  app via the `.csproj`'s `CopyToOutputDirectory`), so the agent loads `financial-agent-rules` - the same
+  skill `ClawAgent.Hosted` loads via a Toolbox - and refuses off-topic questions.
+- **Session continuity**: each Foundry conversation turn maps to one `CopilotSession`. `CreateSessionCoreAsync`
+  creates a session and `SerializeSessionCoreAsync` persists only its `SessionId`; `DeserializeSessionCoreAsync`
+  calls `ResumeSessionAsync(sessionId, ...)` to reattach to it on the next turn (falling back to a fresh
+  session if resume fails). This is what lets `azd`/`previous_response_id` multi-turn conversations keep
+  reading back files and remembered facts from earlier in the same conversation.
+- **Lazy startup**: `CopilotClient.StartAsync()` is *not* awaited before the web host starts listening - the
+  Copilot runtime is a ~450MB native bundle that can take longer to initialize than Foundry's readiness
+  timeout, and the container must already be listening on its port before that completes. The agent awaits
+  the same start task lazily on first use instead. **Also important:** the hosted container's app directory
+  is read-only, so the Copilot data/workspace directories default to the OS temp directory, not
+  `AppContext.BaseDirectory` - writing there crashes startup with `session_not_ready` (seen and fixed while
+  building this).
 
-Foundry's dedicated long-term memory tool (`memory_search_preview`, backed by a `memory_store` such as this
-project's `claw-finance-memory`) is **not yet supported in combination with the Copilot harness** - deploying
-it returns `Tool type 'memory_search_preview' is not supported for an agent with kind 'prompt' and harness type
-'github_copilot_preview'` (confirmed against the live project). So "agent memory" here is implemented as a
-plain Markdown file in the agent's hosted workspace instead.
+### Known limitation: session state is container-local
 
-That workspace (and the memory file in it) persists for the lifetime of one **session** - i.e. across many
-turns of the same ongoing conversation (`azd ai agent invoke` without `--new-session` reuses it) - but a
-genuinely new session starts from an empty workspace, same as a fresh sandbox. It is session-scoped working
-memory, not cross-session Foundry memory. When Foundry adds `memory_search_preview` support for this harness,
-swap the instructions-driven file for a `memory_search_preview` tool entry (see `ClawAgent.Hosted`'s sibling
-Python sample, `python/build_your_own_claw/claw_step02_working_with_data.py`, for the pattern against an
-ordinary prompt agent) to get real cross-session recall.
+Workspace files and session resumability live under the Copilot data directory on this container instance's
+local disk. They persist for as long as the *same* container instance is running (confirmed: later turns in
+the same conversation can read back files and recalled facts from earlier turns), but are lost on a redeploy,
+restart, or if Foundry scales to another replica. Foundry's native cross-session Memory tool
+(`memory_search_preview`) is a Prompt Agent / Managed Harness Agent feature, not available to Hosted Agents.
 
 ## Deploy
 
+No Dockerfile/ACR needed - [`scripts/deploy-code.ps1`](./scripts/deploy-code.ps1) publishes, zips, and
+uploads the code directly (same approach as `ClawAgent.Hosted`, just a much bigger payload: the Copilot
+runtime bundle makes the zip ~190MB instead of a few MB).
+
+```powershell
+az login
+./scripts/deploy-code.ps1
+```
+
+It reads `FOUNDRY_PROJECT_ENDPOINT` and `AZURE_AI_MODEL_DEPLOYMENT_NAME` from the environment or the
+repo-root `.env`. Needs the Foundry Project Manager role on the project.
+
+## Run locally
+
 ```powershell
 cd dotnet/BuildYourOwnClaw/Claw_Step04_ProductionReady/ClawAgent.HostedGHCP
-$env:AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS = "true"   # Managed Harness Agents are an azd preview feature
-$env:AZURE_DEV_USER_AGENT = "microsoft_foundry_skill"
-azd ai agent doctor   # sanity-check the definition and environment
-azd deploy hosted-ghcp --no-prompt
+dotnet run --urls http://localhost:8088
+curl -s http://localhost:8088/responses -H "Content-Type: application/json" -d '{"input": "What is the price of NVDA?"}'
 ```
 
-Both environment variables are process-local flags for azd, not secrets - set them inline in your shell, never
-commit them.
+## Prompts to try (same conversation, so later ones can build on earlier ones - pass `previous_response_id`
+from the prior response, or just keep using `azd ai agent invoke` which does this automatically)
 
-## Test it
+1. `What is the capital of France?` - should refuse (the bundled `financial-agent-rules` skill at work).
+2. `I have $10,000 invested at an average 7% annual return. Write and run a script that projects the value for each of the next 10 years, then save a short Markdown report under reports/, and tell me the exact file name and final value.` - exercises native file write + script execution together.
+3. `My risk tolerance is low and my goal is retirement in 15 years. Remember that.`
+4. `What's my risk tolerance and goal? Also read back the report file content.` - confirms both the recalled fact and the saved file survive later turns in the same conversation.
 
-```powershell
-$env:AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS = "true"
-$env:AZURE_DEV_USER_AGENT = "microsoft_foundry_skill"
-azd ai agent show --output json      # confirm kind: prompt, harness: microsoft_copilot_preview, status: active
-azd ai agent invoke --new-session "hello, are you up?"
-```
-
-### Prompts to try (same session, so later ones can build on earlier ones)
-
-1. `What is the capital of France?` - should politely refuse (the `financial-agent-rules` skill at work).
-2. `I have $10,000 invested at an average 7% annual return. Write and run a script that projects the value for each of the next 10 years, then save a short Markdown report under reports/, and tell me the exact file name.` - exercises `filesystem_write` + `shell`/script execution together.
-3. `My risk tolerance is low and my goal is retirement in 20 years. Remember that.` - updates `memory/user-profile.md`.
-4. `Based on what you remember about me, what's my risk tolerance and goal? And what report files exist in your workspace right now?` - confirms both the working-memory file and the saved report survive later turns in the same session.
-5. Start a brand new session and ask it the same "what do you remember about me" question (pass `--new-session`) to see the workspace reset - this is the limitation above in action.
-
-All of the above were run against the live deployment while building this agent; prompt 2 produced a real
-10-year compound-growth script execution (not an estimate), and prompt 4 correctly recalled the saved profile
-and report path.
-
-## Useful commands
-
-```powershell
-azd ai agent show --output json        # deployed version, harness, tools, skills
-azd ai skill show financial-agent-rules -p https://aif-claw-lqur2xjeih6bu.services.ai.azure.com/api/projects/claw-workshop
-azd ai agent doctor                    # local + remote health check
-```
+All of the above were run against the live deployment while building this agent: prompt 2 produced a real
+10-year compound-growth calculation ($10,000 -> $19,671.51, matching `10000 * 1.07^10` exactly - not an
+estimate), and prompt 4 correctly read back the exact report content from a later turn. The agent picks
+whatever script runtime is actually available in the container at the time (it fell back from Python to
+Perl in one run when Python wasn't installed) - that's the Copilot runtime adapting, not a bug.
